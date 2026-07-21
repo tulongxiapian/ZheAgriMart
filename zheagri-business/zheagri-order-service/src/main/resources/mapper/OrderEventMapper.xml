@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.order.mapper.OrderEventMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.order.domain.OrderEvent">
+        SELECT *
+        FROM za_order_event
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                event_type LIKE CONCAT('%', #{keyword}, '%')
+                OR biz_no LIKE CONCAT('%', #{keyword}, '%')
+                OR payload LIKE CONCAT('%', #{keyword}, '%')
+                OR send_status LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.eventId != null and params.eventId != ''">
+            AND event_id = #{params.eventId}
+        </if>
+        <if test="params.eventType != null and params.eventType != ''">
+            AND event_type = #{params.eventType}
+        </if>
+        <if test="params.bizNo != null and params.bizNo != ''">
+            AND biz_no = #{params.bizNo}
+        </if>
+        <if test="params.payload != null and params.payload != ''">
+            AND payload = #{params.payload}
+        </if>
+        <if test="params.sendStatus != null and params.sendStatus != ''">
+            AND send_status = #{params.sendStatus}
+        </if>
+        <if test="params.retryCount != null and params.retryCount != ''">
+            AND retry_count = #{params.retryCount}
+        </if>
+        ORDER BY update_time DESC, event_id DESC
+    </select>
+
+</mapper>

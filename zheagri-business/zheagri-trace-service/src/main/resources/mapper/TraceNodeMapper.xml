@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.trace.mapper.TraceNodeMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.trace.domain.TraceNode">
+        SELECT *
+        FROM za_trace_node
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                node_type LIKE CONCAT('%', #{keyword}, '%')
+                OR node_title LIKE CONCAT('%', #{keyword}, '%')
+                OR node_content LIKE CONCAT('%', #{keyword}, '%')
+                OR operator_name LIKE CONCAT('%', #{keyword}, '%')
+                OR image_urls LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.traceNodeId != null and params.traceNodeId != ''">
+            AND trace_node_id = #{params.traceNodeId}
+        </if>
+        <if test="params.traceBatchId != null and params.traceBatchId != ''">
+            AND trace_batch_id = #{params.traceBatchId}
+        </if>
+        <if test="params.nodeType != null and params.nodeType != ''">
+            AND node_type = #{params.nodeType}
+        </if>
+        <if test="params.nodeTitle != null and params.nodeTitle != ''">
+            AND node_title = #{params.nodeTitle}
+        </if>
+        <if test="params.nodeContent != null and params.nodeContent != ''">
+            AND node_content = #{params.nodeContent}
+        </if>
+        <if test="params.operatorName != null and params.operatorName != ''">
+            AND operator_name = #{params.operatorName}
+        </if>
+        <if test="params.imageUrls != null and params.imageUrls != ''">
+            AND image_urls = #{params.imageUrls}
+        </if>
+        <if test="params.occurTime != null and params.occurTime != ''">
+            AND occur_time = #{params.occurTime}
+        </if>
+        <if test="params.sort != null and params.sort != ''">
+            AND sort = #{params.sort}
+        </if>
+        ORDER BY update_time DESC, trace_node_id DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.shopbff.mapper.ShopProductMapper">
+
+    <select id="selectShopProduct" resultType="java.util.Map">
+        SELECT p.product_id AS id,
+               p.seller_id AS sellerId,
+               p.category_id AS categoryId,
+               p.product_name AS productName,
+               p.product_name AS shortName,
+               p.subtitle AS subtitle,
+               p.main_image AS image,
+               CONCAT_WS('', NULLIF(p.origin_city, ''), NULLIF(p.origin_district, '')) AS origin,
+               p.origin_detail AS originDetail,
+               p.unit AS unit,
+               p.min_price AS price,
+               CASE WHEN p.max_price &gt; 0 THEN p.max_price ELSE p.min_price END AS marketPrice,
+               p.sale_count AS sold,
+               p.trace_enabled AS traceEnabled,
+               p.audit_status AS auditCode,
+               p.status AS statusCode,
+               p.remark AS remark,
+               c.category_name AS category,
+               s.sku_id AS skuId,
+               s.sku_name AS skuName
+        FROM zheagri_product.za_product p
+        LEFT JOIN zheagri_product.za_product_category c
+               ON c.category_id = p.category_id
+              AND c.is_deleted = 0
+        LEFT JOIN zheagri_product.za_product_sku s
+               ON s.sku_id = (
+                    SELECT sku_id
+                    FROM zheagri_product.za_product_sku
+                    WHERE product_id = p.product_id
+                      AND is_deleted = 0
+                    ORDER BY sku_id
+                    LIMIT 1
+               )
+        WHERE p.product_id = #{productId}
+          AND p.is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <select id="selectCertifications" resultType="java.util.Map">
+        SELECT cert_id AS certId,
+               product_id AS productId,
+               cert_name AS certName,
+               cert_no AS certNo,
+               file_url AS fileUrl,
+               issue_org AS issueOrg,
+               issue_date AS issueDate,
+               expire_date AS expireDate
+        FROM zheagri_product.za_product_certification
+        WHERE product_id = #{productId}
+          AND is_deleted = 0
+        ORDER BY expire_date DESC, cert_id DESC
+    </select>
+
+    <select id="selectReviews" resultType="java.util.Map">
+        SELECT review_id AS reviewId,
+               product_id AS productId,
+               seller_id AS sellerId,
+               account_id AS accountId,
+               CONCAT('用户#', account_id) AS reviewerName,
+               score AS score,
+               content AS content,
+               image_urls AS imageUrls,
+               create_time AS createTime
+        FROM zheagri_order.za_review
+        WHERE product_id = #{productId}
+          AND status = '0'
+          AND is_deleted = 0
+        ORDER BY create_time DESC, review_id DESC
+        LIMIT 10
+    </select>
+
+    <select id="selectTraceBatch" resultType="java.util.Map">
+        SELECT trace_batch_id AS id,
+               batch_no AS batchNo,
+               trace_code AS traceCode,
+               status AS statusCode,
+               production_date AS productionDate,
+               expire_date AS expireDate,
+               remark AS remark
+        FROM zheagri_trace.za_trace_batch
+        WHERE product_id = #{productId}
+          AND is_deleted = 0
+        ORDER BY production_date DESC, trace_batch_id DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectTraceNodes" resultType="java.util.Map">
+        SELECT trace_node_id AS id,
+               node_type AS nodeType,
+               node_title AS title,
+               node_content AS `desc`,
+               operator_name AS operatorName,
+               image_urls AS imageUrls,
+               occur_time AS occurTime
+        FROM zheagri_trace.za_trace_node
+        WHERE trace_batch_id = #{traceBatchId}
+          AND is_deleted = 0
+        ORDER BY sort, trace_node_id
+    </select>
+</mapper>

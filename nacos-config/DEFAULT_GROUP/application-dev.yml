@@ -1,0 +1,39 @@
+spring:
+  data:
+    redis:
+      host: ${ZHEAGRI_HOST:127.0.0.1}
+      port: 6379
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      timeout: 30s
+  rabbitmq:
+    host: ${ZHEAGRI_HOST:127.0.0.1}
+    port: 5672
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: /
+  cloud:
+    sentinel:
+      eager: true
+      transport:
+        dashboard: ${SENTINEL_HOST:127.0.0.1}:8080
+        port: 8719
+
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 10000
+        readTimeout: 60000
+  sentinel:
+    enabled: true
+  okhttp:
+    enabled: true
+  httpclient:
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'

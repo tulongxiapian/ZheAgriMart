@@ -1,0 +1,2 @@
+com.ruoyi.common.swagger.config.SpringDocAutoConfiguration
+com.ruoyi.common.swagger.config.Knife4jResourceConfiguration

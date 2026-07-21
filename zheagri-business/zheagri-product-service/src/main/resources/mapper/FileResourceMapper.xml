@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.product.mapper.FileResourceMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.product.domain.FileResource">
+        SELECT *
+        FROM zheagri_file.za_file_resource
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                business_type LIKE CONCAT('%', #{keyword}, '%')
+                OR file_name LIKE CONCAT('%', #{keyword}, '%')
+                OR file_url LIKE CONCAT('%', #{keyword}, '%')
+                OR file_type LIKE CONCAT('%', #{keyword}, '%')
+                OR remark LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.fileId != null and params.fileId != ''">
+            AND file_id = #{params.fileId}
+        </if>
+        <if test="params.businessType != null and params.businessType != ''">
+            AND business_type = #{params.businessType}
+        </if>
+        <if test="params.businessId != null and params.businessId != ''">
+            AND business_id = #{params.businessId}
+        </if>
+        <if test="params.fileName != null and params.fileName != ''">
+            AND file_name = #{params.fileName}
+        </if>
+        <if test="params.fileUrl != null and params.fileUrl != ''">
+            AND file_url = #{params.fileUrl}
+        </if>
+        <if test="params.fileType != null and params.fileType != ''">
+            AND file_type = #{params.fileType}
+        </if>
+        <if test="params.fileSize != null and params.fileSize != ''">
+            AND file_size = #{params.fileSize}
+        </if>
+        <if test="params.uploaderId != null and params.uploaderId != ''">
+            AND uploader_id = #{params.uploaderId}
+        </if>
+        <if test="params.remark != null and params.remark != ''">
+            AND remark = #{params.remark}
+        </if>
+        ORDER BY update_time DESC, file_id DESC
+    </select>
+
+
+    <select id="selectActiveById" resultType="com.zheagri.product.domain.FileResource">
+        SELECT *
+        FROM zheagri_file.za_file_resource
+        WHERE file_id = #{fileId}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <insert id="insertResource" parameterType="com.zheagri.product.domain.FileResource" useGeneratedKeys="true" keyProperty="fileId" keyColumn="file_id">
+        INSERT INTO zheagri_file.za_file_resource
+        (business_type, business_id, file_name, file_url, file_type, file_size, uploader_id, remark, create_time, update_time, is_deleted)
+        VALUES
+        (#{businessType}, #{businessId}, #{fileName}, #{fileUrl}, #{fileType}, #{fileSize}, #{uploaderId}, #{remark}, #{createTime}, #{updateTime}, #{isDeleted})
+    </insert>
+
+    <update id="updateResource" parameterType="com.zheagri.product.domain.FileResource">
+        UPDATE zheagri_file.za_file_resource
+        SET business_type = #{businessType},
+            business_id = #{businessId},
+            file_name = #{fileName},
+            file_url = #{fileUrl},
+            file_type = #{fileType},
+            file_size = #{fileSize},
+            uploader_id = #{uploaderId},
+            remark = #{remark},
+            update_time = #{updateTime}
+        WHERE file_id = #{fileId}
+          AND is_deleted = 0
+    </update>
+
+    <update id="softDeleteById">
+        UPDATE zheagri_file.za_file_resource
+        SET is_deleted = 1,
+            update_time = NOW()
+        WHERE file_id = #{fileId}
+          AND is_deleted = 0
+    </update>
+
+</mapper>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.product.mapper.ProductCertificationMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.product.domain.ProductCertification">
+        SELECT *
+        FROM za_product_certification
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                cert_name LIKE CONCAT('%', #{keyword}, '%')
+                OR cert_no LIKE CONCAT('%', #{keyword}, '%')
+                OR file_url LIKE CONCAT('%', #{keyword}, '%')
+                OR issue_org LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.certId != null and params.certId != ''">
+            AND cert_id = #{params.certId}
+        </if>
+        <if test="params.productId != null and params.productId != ''">
+            AND product_id = #{params.productId}
+        </if>
+        <if test="params.certName != null and params.certName != ''">
+            AND cert_name = #{params.certName}
+        </if>
+        <if test="params.certNo != null and params.certNo != ''">
+            AND cert_no = #{params.certNo}
+        </if>
+        <if test="params.fileUrl != null and params.fileUrl != ''">
+            AND file_url = #{params.fileUrl}
+        </if>
+        <if test="params.issueOrg != null and params.issueOrg != ''">
+            AND issue_org = #{params.issueOrg}
+        </if>
+        <if test="params.issueDate != null and params.issueDate != ''">
+            AND issue_date = #{params.issueDate}
+        </if>
+        <if test="params.expireDate != null and params.expireDate != ''">
+            AND expire_date = #{params.expireDate}
+        </if>
+        ORDER BY update_time DESC, cert_id DESC
+    </select>
+
+</mapper>

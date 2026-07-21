@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.order.mapper.CartItemMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.order.domain.CartItem">
+        SELECT *
+        FROM za_cart_item
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                selected LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.cartItemId != null and params.cartItemId != ''">
+            AND cart_item_id = #{params.cartItemId}
+        </if>
+        <if test="params.accountId != null and params.accountId != ''">
+            AND account_id = #{params.accountId}
+        </if>
+        <if test="params.sellerId != null and params.sellerId != ''">
+            AND seller_id = #{params.sellerId}
+        </if>
+        <if test="params.productId != null and params.productId != ''">
+            AND product_id = #{params.productId}
+        </if>
+        <if test="params.skuId != null and params.skuId != ''">
+            AND sku_id = #{params.skuId}
+        </if>
+        <if test="params.quantity != null and params.quantity != ''">
+            AND quantity = #{params.quantity}
+        </if>
+        <if test="params.selected != null and params.selected != ''">
+            AND selected = #{params.selected}
+        </if>
+        ORDER BY update_time DESC, cart_item_id DESC
+    </select>
+
+</mapper>

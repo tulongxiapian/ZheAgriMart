@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.product.mapper.ProductSkuMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.product.domain.ProductSku">
+        SELECT *
+        FROM za_product_sku
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                sku_name LIKE CONCAT('%', #{keyword}, '%')
+                OR sku_code LIKE CONCAT('%', #{keyword}, '%')
+                OR spec_json LIKE CONCAT('%', #{keyword}, '%')
+                OR image_url LIKE CONCAT('%', #{keyword}, '%')
+                OR status LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.skuId != null and params.skuId != ''">
+            AND sku_id = #{params.skuId}
+        </if>
+        <if test="params.productId != null and params.productId != ''">
+            AND product_id = #{params.productId}
+        </if>
+        <if test="params.skuName != null and params.skuName != ''">
+            AND sku_name = #{params.skuName}
+        </if>
+        <if test="params.skuCode != null and params.skuCode != ''">
+            AND sku_code = #{params.skuCode}
+        </if>
+        <if test="params.specJson != null and params.specJson != ''">
+            AND spec_json = #{params.specJson}
+        </if>
+        <if test="params.imageUrl != null and params.imageUrl != ''">
+            AND image_url = #{params.imageUrl}
+        </if>
+        <if test="params.price != null and params.price != ''">
+            AND price = #{params.price}
+        </if>
+        <if test="params.marketPrice != null and params.marketPrice != ''">
+            AND market_price = #{params.marketPrice}
+        </if>
+        <if test="params.weight != null and params.weight != ''">
+            AND weight = #{params.weight}
+        </if>
+        <if test="params.status != null and params.status != ''">
+            AND status = #{params.status}
+        </if>
+        ORDER BY update_time DESC, sku_id DESC
+    </select>
+
+</mapper>

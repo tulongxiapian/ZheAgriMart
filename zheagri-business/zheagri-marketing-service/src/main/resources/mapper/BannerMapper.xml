@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.marketing.mapper.BannerMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.marketing.domain.Banner">
+        SELECT *
+        FROM za_banner
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                title LIKE CONCAT('%', #{keyword}, '%')
+                OR image_url LIKE CONCAT('%', #{keyword}, '%')
+                OR link_url LIKE CONCAT('%', #{keyword}, '%')
+                OR position LIKE CONCAT('%', #{keyword}, '%')
+                OR status LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.bannerId != null and params.bannerId != ''">
+            AND banner_id = #{params.bannerId}
+        </if>
+        <if test="params.title != null and params.title != ''">
+            AND title = #{params.title}
+        </if>
+        <if test="params.imageUrl != null and params.imageUrl != ''">
+            AND image_url = #{params.imageUrl}
+        </if>
+        <if test="params.linkUrl != null and params.linkUrl != ''">
+            AND link_url = #{params.linkUrl}
+        </if>
+        <if test="params.position != null and params.position != ''">
+            AND position = #{params.position}
+        </if>
+        <if test="params.sort != null and params.sort != ''">
+            AND sort = #{params.sort}
+        </if>
+        <if test="params.status != null and params.status != ''">
+            AND status = #{params.status}
+        </if>
+        ORDER BY update_time DESC, banner_id DESC
+    </select>
+
+</mapper>

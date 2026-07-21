@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.stock.mapper.InventoryLogMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.stock.domain.InventoryLog">
+        SELECT *
+        FROM za_inventory_log
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                change_type LIKE CONCAT('%', #{keyword}, '%')
+                OR business_no LIKE CONCAT('%', #{keyword}, '%')
+                OR remark LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.logId != null and params.logId != ''">
+            AND log_id = #{params.logId}
+        </if>
+        <if test="params.inventoryId != null and params.inventoryId != ''">
+            AND inventory_id = #{params.inventoryId}
+        </if>
+        <if test="params.skuId != null and params.skuId != ''">
+            AND sku_id = #{params.skuId}
+        </if>
+        <if test="params.changeType != null and params.changeType != ''">
+            AND change_type = #{params.changeType}
+        </if>
+        <if test="params.changeQty != null and params.changeQty != ''">
+            AND change_qty = #{params.changeQty}
+        </if>
+        <if test="params.beforeQty != null and params.beforeQty != ''">
+            AND before_qty = #{params.beforeQty}
+        </if>
+        <if test="params.afterQty != null and params.afterQty != ''">
+            AND after_qty = #{params.afterQty}
+        </if>
+        <if test="params.businessNo != null and params.businessNo != ''">
+            AND business_no = #{params.businessNo}
+        </if>
+        <if test="params.remark != null and params.remark != ''">
+            AND remark = #{params.remark}
+        </if>
+        ORDER BY update_time DESC, log_id DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.order.mapper.ReviewMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.order.domain.Review">
+        SELECT *
+        FROM za_review
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                content LIKE CONCAT('%', #{keyword}, '%')
+                OR image_urls LIKE CONCAT('%', #{keyword}, '%')
+                OR status LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.reviewId != null and params.reviewId != ''">
+            AND review_id = #{params.reviewId}
+        </if>
+        <if test="params.orderId != null and params.orderId != ''">
+            AND order_id = #{params.orderId}
+        </if>
+        <if test="params.orderItemId != null and params.orderItemId != ''">
+            AND order_item_id = #{params.orderItemId}
+        </if>
+        <if test="params.accountId != null and params.accountId != ''">
+            AND account_id = #{params.accountId}
+        </if>
+        <if test="params.productId != null and params.productId != ''">
+            AND product_id = #{params.productId}
+        </if>
+        <if test="params.sellerId != null and params.sellerId != ''">
+            AND seller_id = #{params.sellerId}
+        </if>
+        <if test="params.score != null and params.score != ''">
+            AND score = #{params.score}
+        </if>
+        <if test="params.content != null and params.content != ''">
+            AND content = #{params.content}
+        </if>
+        <if test="params.imageUrls != null and params.imageUrls != ''">
+            AND image_urls = #{params.imageUrls}
+        </if>
+        <if test="params.status != null and params.status != ''">
+            AND status = #{params.status}
+        </if>
+        ORDER BY update_time DESC, review_id DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.marketing.mapper.LiveRoomMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.marketing.domain.LiveRoom">
+        SELECT *
+        FROM za_live_room
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                room_title LIKE CONCAT('%', #{keyword}, '%')
+                OR cover_url LIKE CONCAT('%', #{keyword}, '%')
+                OR live_url LIKE CONCAT('%', #{keyword}, '%')
+                OR status LIKE CONCAT('%', #{keyword}, '%')
+                OR remark LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.liveRoomId != null and params.liveRoomId != ''">
+            AND live_room_id = #{params.liveRoomId}
+        </if>
+        <if test="params.sellerId != null and params.sellerId != ''">
+            AND seller_id = #{params.sellerId}
+        </if>
+        <if test="params.roomTitle != null and params.roomTitle != ''">
+            AND room_title = #{params.roomTitle}
+        </if>
+        <if test="params.coverUrl != null and params.coverUrl != ''">
+            AND cover_url = #{params.coverUrl}
+        </if>
+        <if test="params.liveUrl != null and params.liveUrl != ''">
+            AND live_url = #{params.liveUrl}
+        </if>
+        <if test="params.startTime != null and params.startTime != ''">
+            AND start_time = #{params.startTime}
+        </if>
+        <if test="params.endTime != null and params.endTime != ''">
+            AND end_time = #{params.endTime}
+        </if>
+        <if test="params.status != null and params.status != ''">
+            AND status = #{params.status}
+        </if>
+        <if test="params.remark != null and params.remark != ''">
+            AND remark = #{params.remark}
+        </if>
+        ORDER BY update_time DESC, live_room_id DESC
+    </select>
+
+</mapper>

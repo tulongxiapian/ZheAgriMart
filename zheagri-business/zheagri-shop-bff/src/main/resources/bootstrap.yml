@@ -1,0 +1,34 @@
+server:
+  port: 9312
+
+spring:
+  application:
+    name: zheagri-shop-bff
+  profiles:
+    active: dev
+  data:
+    redis:
+      host: ${ZHEAGRI_HOST:127.0.0.1}
+      port: 6379
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      timeout: 30s
+  cloud:
+    nacos:
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD:nacos}
+      discovery:
+        server-addr: ${NACOS_HOST:127.0.0.1}:8848
+      config:
+        server-addr: ${NACOS_HOST:127.0.0.1}:8848
+  config:
+    file-extension: yml
+    import:
+      - optional:nacos:application-${spring.profiles.active}.${spring.config.file-extension}
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.${spring.config.file-extension}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.marketing.mapper.CouponReceiveMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.marketing.domain.CouponReceive">
+        SELECT *
+        FROM za_coupon_receive
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                status LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.receiveId != null and params.receiveId != ''">
+            AND receive_id = #{params.receiveId}
+        </if>
+        <if test="params.couponId != null and params.couponId != ''">
+            AND coupon_id = #{params.couponId}
+        </if>
+        <if test="params.accountId != null and params.accountId != ''">
+            AND account_id = #{params.accountId}
+        </if>
+        <if test="params.orderId != null and params.orderId != ''">
+            AND order_id = #{params.orderId}
+        </if>
+        <if test="params.status != null and params.status != ''">
+            AND status = #{params.status}
+        </if>
+        <if test="params.receiveTime != null and params.receiveTime != ''">
+            AND receive_time = #{params.receiveTime}
+        </if>
+        <if test="params.useTime != null and params.useTime != ''">
+            AND use_time = #{params.useTime}
+        </if>
+        ORDER BY update_time DESC, receive_id DESC
+    </select>
+
+</mapper>

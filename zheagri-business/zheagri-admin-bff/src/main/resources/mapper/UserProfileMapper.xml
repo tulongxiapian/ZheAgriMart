@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.adminbff.mapper.UserProfileMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.adminbff.domain.UserProfile">
+        SELECT *
+        FROM zheagri_account.za_user_profile
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                real_name LIKE CONCAT('%', #{keyword}, '%')
+                OR gender LIKE CONCAT('%', #{keyword}, '%')
+                OR province LIKE CONCAT('%', #{keyword}, '%')
+                OR city LIKE CONCAT('%', #{keyword}, '%')
+                OR district LIKE CONCAT('%', #{keyword}, '%')
+                OR remark LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.profileId != null and params.profileId != ''">
+            AND profile_id = #{params.profileId}
+        </if>
+        <if test="params.accountId != null and params.accountId != ''">
+            AND account_id = #{params.accountId}
+        </if>
+        <if test="params.realName != null and params.realName != ''">
+            AND real_name = #{params.realName}
+        </if>
+        <if test="params.gender != null and params.gender != ''">
+            AND gender = #{params.gender}
+        </if>
+        <if test="params.birthday != null and params.birthday != ''">
+            AND birthday = #{params.birthday}
+        </if>
+        <if test="params.province != null and params.province != ''">
+            AND province = #{params.province}
+        </if>
+        <if test="params.city != null and params.city != ''">
+            AND city = #{params.city}
+        </if>
+        <if test="params.district != null and params.district != ''">
+            AND district = #{params.district}
+        </if>
+        <if test="params.remark != null and params.remark != ''">
+            AND remark = #{params.remark}
+        </if>
+        ORDER BY update_time DESC, profile_id DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.marketing.mapper.LiveProductMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.marketing.domain.LiveProduct">
+        SELECT *
+        FROM za_live_product
+        WHERE is_deleted = 0
+        <if test="params.id != null and params.id != ''">
+            AND id = #{params.id}
+        </if>
+        <if test="params.liveRoomId != null and params.liveRoomId != ''">
+            AND live_room_id = #{params.liveRoomId}
+        </if>
+        <if test="params.productId != null and params.productId != ''">
+            AND product_id = #{params.productId}
+        </if>
+        <if test="params.sort != null and params.sort != ''">
+            AND sort = #{params.sort}
+        </if>
+        ORDER BY update_time DESC, id DESC
+    </select>
+
+</mapper>

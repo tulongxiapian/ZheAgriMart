@@ -1,0 +1,645 @@
+:root {
+  --z-green: #2f8f5b;
+  --z-green-dark: #163325;
+  --z-green-soft: #eaf6ef;
+  --z-blue: #2f7dd1;
+  --z-orange: #d88922;
+  --z-purple: #7b61c9;
+  --z-red: #d94f45;
+  --z-text: #1f2933;
+  --z-muted: #6b7280;
+  --z-border: #e5e7eb;
+  --z-bg: #f5f7f9;
+  --van-primary-color: #2f8f5b;
+  --van-success-color: #2f8f5b;
+  --van-warning-color: #d88922;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--z-text);
+  background: var(--z-bg);
+  font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+}
+
+button {
+  font: inherit;
+}
+
+.mobile-shell {
+  min-height: 100vh;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  background: var(--z-bg);
+}
+
+.screen {
+  min-height: 100vh;
+  padding: 12px 12px calc(78px + env(safe-area-inset-bottom));
+}
+
+.mobile-header {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mobile-header div {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-header span {
+  color: var(--z-muted);
+  font-size: 12px;
+}
+
+.mobile-header strong {
+  margin-top: 2px;
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.icon-button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--z-green-dark);
+  background: white;
+  display: grid;
+  place-items: center;
+}
+
+.hero-card {
+  margin-top: 8px;
+  min-height: 168px;
+  padding: 18px;
+  border-radius: 18px;
+  color: white;
+  background: linear-gradient(135deg, #163325, #2f8f5b);
+  display: grid;
+  grid-template-columns: 1fr 112px;
+  align-items: center;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.hero-card.farmer {
+  background: linear-gradient(135deg, #123047, #2f7dd1);
+}
+
+.hero-card span,
+.login-hero span {
+  display: block;
+  opacity: 0.78;
+  font-size: 13px;
+}
+
+.hero-card h1 {
+  margin: 8px 0 6px;
+  font-size: 25px;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+.hero-card p,
+.login-hero p {
+  margin: 0;
+  opacity: 0.82;
+  line-height: 1.5;
+}
+
+.hero-card img {
+  width: 112px;
+  height: 132px;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.metric-card {
+  min-height: 74px;
+  border: 1px solid var(--z-border);
+  border-radius: 14px;
+  background: white;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.metric-card span {
+  color: var(--z-muted);
+  font-size: 12px;
+}
+
+.metric-card strong {
+  color: var(--z-green-dark);
+  font-size: 20px;
+}
+
+.section-block {
+  margin-top: 14px;
+}
+
+.section-title {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-title h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.shortcut-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.shortcut-grid.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.shortcut-item {
+  min-height: 82px;
+  border: 1px solid var(--z-border);
+  border-radius: 16px;
+  background: white;
+  color: var(--z-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.shortcut-item:disabled {
+  opacity: 0.52;
+}
+
+.shortcut-item .van-icon {
+  color: var(--z-green);
+  font-size: 24px;
+}
+
+.category-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.category-row button {
+  border: 1px solid var(--z-border);
+  border-radius: 16px;
+  background: white;
+  min-height: 76px;
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  color: var(--z-text);
+}
+
+.category-row .van-icon {
+  font-size: 24px;
+  color: var(--z-green);
+}
+
+.product-scroll {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 148px;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.mini-product,
+.product-card,
+.record-card,
+.farmer-profile,
+.empty-state-card {
+  border: 1px solid var(--z-border);
+  border-radius: 16px;
+  background: white;
+}
+
+.mini-product {
+  padding: 10px;
+}
+
+.mini-product img {
+  width: 100%;
+  height: 92px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.mini-product h3 {
+  margin: 8px 0 4px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.mini-product p {
+  margin: 0 0 6px;
+  color: var(--z-muted);
+  font-size: 12px;
+}
+
+.mini-product strong,
+.buy-line strong,
+.farmer-product-row strong {
+  color: var(--z-red);
+}
+
+.product-list {
+  display: grid;
+  gap: 10px;
+}
+
+.product-card {
+  display: grid;
+  grid-template-columns: 118px 1fr;
+  gap: 12px;
+  padding: 10px;
+}
+
+.product-card > img {
+  width: 118px;
+  height: 138px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.product-body {
+  min-width: 0;
+}
+
+.product-title {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.product-title h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.product-body p {
+  margin: 5px 0 8px;
+  color: var(--z-muted);
+  font-size: 12px;
+}
+
+.tag-line {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.tag-line span {
+  padding: 3px 7px;
+  border-radius: 999px;
+  color: var(--z-green);
+  background: var(--z-green-soft);
+  font-size: 11px;
+}
+
+.buy-line {
+  margin: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.buy-line small {
+  color: var(--z-muted);
+}
+
+.record-card {
+  margin-bottom: 10px;
+  padding: 14px;
+}
+
+.record-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.record-head h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.record-head p {
+  margin: 4px 0 0;
+  color: var(--z-muted);
+  font-size: 12px;
+}
+
+.record-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.record-grid span {
+  display: block;
+  color: var(--z-muted);
+  font-size: 12px;
+}
+
+.record-grid strong {
+  display: block;
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.record-actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.chip-row {
+  display: flex;
+  gap: 8px;
+  padding: 0 0 12px;
+  overflow-x: auto;
+}
+
+.chip-row button {
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--z-border);
+  border-radius: 999px;
+  background: white;
+}
+
+.chip-row button.active {
+  color: white;
+  border-color: var(--z-green);
+  background: var(--z-green);
+}
+
+.login-mobile {
+  min-height: 100vh;
+  padding: 42px 16px 24px;
+  background: var(--z-bg);
+}
+
+.login-hero {
+  min-height: 320px;
+  border-radius: 24px;
+  padding: 24px;
+  color: white;
+  background: linear-gradient(145deg, rgba(22, 51, 37, 0.94), rgba(47, 143, 91, 0.9)),
+    url("https://mecknc.widen.net/content/pheuhm2x0w/jpeg/farmers-market-seasonal-vegetables.jpeg?w=960&h=540&crop=yes&position=c&color=ffffffff&quality=86&u=rh7mcq");
+  background-size: cover;
+  background-position: center;
+}
+
+.brand-seal,
+.avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 24px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #2f8f5b, #d88922);
+}
+
+.login-hero h1 {
+  margin: 10px 0 8px;
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.login-panel {
+  margin-top: -62px;
+  padding: 18px 0 0;
+}
+
+.login-panel .van-button,
+.form-card .van-button {
+  margin-top: 18px;
+}
+
+.login-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.login-actions button {
+  border: 0;
+  background: transparent;
+  color: var(--z-green);
+}
+
+.register-tabs {
+  margin-top: 8px;
+}
+
+.form-card {
+  padding-top: 14px;
+}
+
+.profile-head {
+  margin: 8px 0 16px;
+  padding: 18px;
+  border-radius: 18px;
+  background: white;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.profile-head p {
+  margin: 5px 0 0;
+  color: var(--z-muted);
+}
+
+.action-group {
+  margin-top: 12px;
+}
+
+.logout-button {
+  margin-top: 22px;
+}
+
+.farmer-profile {
+  margin-top: 8px;
+  padding: 16px;
+}
+
+.farmer-profile h2 {
+  margin: 10px 0 4px;
+  font-size: 21px;
+}
+
+.farmer-profile p,
+.profile-meta span,
+.empty-state-card p,
+.farmer-product-row p {
+  color: var(--z-muted);
+}
+
+.profile-meta {
+  margin-top: 12px;
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.farmer-product-row {
+  margin-bottom: 10px;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid var(--z-border);
+  border-radius: 14px;
+  background: white;
+}
+
+.farmer-product-row img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.farmer-product-row h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.farmer-product-row p {
+  margin: 0 0 6px;
+  font-size: 12px;
+}
+
+.empty-state-card {
+  margin-top: 18px;
+  padding: 28px 18px;
+  text-align: center;
+}
+
+.empty-state-card .van-icon {
+  font-size: 42px;
+  color: var(--z-green);
+}
+
+.empty-state-card h2 {
+  margin: 12px 0 6px;
+}
+
+.van-tabbar {
+  border-top: 1px solid var(--z-border);
+}
+
+.van-search {
+  padding: 8px 0 12px;
+  background: transparent;
+}
+
+.van-dropdown-menu {
+  margin-bottom: 12px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+@media (min-width: 540px) {
+  body {
+    background: #dfe7e2;
+  }
+
+  #app {
+    width: 430px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: var(--z-bg);
+    box-shadow: 0 0 36px rgba(22, 51, 37, 0.18);
+  }
+}
+
+
+.farmer-product-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.edit-image-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.edit-image-field img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--z-border);
+}
+
+.review-tip {
+  margin: 12px 16px 0;
+  color: var(--z-orange);
+  font-size: 12px;
+  line-height: 1.5;
+}

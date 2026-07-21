@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.adminbff.mapper.PermissionMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.adminbff.domain.Permission">
+        SELECT *
+        FROM zheagri_account.za_permission
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                permission_code LIKE CONCAT('%', #{keyword}, '%')
+                OR permission_name LIKE CONCAT('%', #{keyword}, '%')
+                OR resource_type LIKE CONCAT('%', #{keyword}, '%')
+                OR resource_path LIKE CONCAT('%', #{keyword}, '%')
+                OR request_method LIKE CONCAT('%', #{keyword}, '%')
+                OR status LIKE CONCAT('%', #{keyword}, '%')
+                OR remark LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.permissionId != null and params.permissionId != ''">
+            AND permission_id = #{params.permissionId}
+        </if>
+        <if test="params.parentId != null and params.parentId != ''">
+            AND parent_id = #{params.parentId}
+        </if>
+        <if test="params.permissionCode != null and params.permissionCode != ''">
+            AND permission_code = #{params.permissionCode}
+        </if>
+        <if test="params.permissionName != null and params.permissionName != ''">
+            AND permission_name = #{params.permissionName}
+        </if>
+        <if test="params.resourceType != null and params.resourceType != ''">
+            AND resource_type = #{params.resourceType}
+        </if>
+        <if test="params.resourcePath != null and params.resourcePath != ''">
+            AND resource_path = #{params.resourcePath}
+        </if>
+        <if test="params.requestMethod != null and params.requestMethod != ''">
+            AND request_method = #{params.requestMethod}
+        </if>
+        <if test="params.sort != null and params.sort != ''">
+            AND sort = #{params.sort}
+        </if>
+        <if test="params.status != null and params.status != ''">
+            AND status = #{params.status}
+        </if>
+        <if test="params.remark != null and params.remark != ''">
+            AND remark = #{params.remark}
+        </if>
+        ORDER BY update_time DESC, permission_id DESC
+    </select>
+
+</mapper>

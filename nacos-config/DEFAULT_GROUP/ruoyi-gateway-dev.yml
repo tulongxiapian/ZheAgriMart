@@ -1,0 +1,171 @@
+# ZheAgriMart gateway routes and security config.
+spring:
+  data:
+    redis:
+      host: ${ZHEAGRI_HOST:127.0.0.1}
+      port: 6379
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      timeout: 30s
+  cloud:
+    sentinel:
+      eager: true
+      transport:
+        dashboard: ${SENTINEL_HOST:127.0.0.1}:8080
+        port: 8719
+      datasource:
+        ds1:
+          nacos:
+            server-addr: ${NACOS_HOST:127.0.0.1}:8848
+            username: ${NACOS_USERNAME:nacos}
+            password: ${NACOS_PASSWORD:nacos}
+            dataId: sentinel-ruoyi-gateway
+            groupId: DEFAULT_GROUP
+            data-type: json
+            rule-type: gw-flow
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              lowerCaseServiceId: true
+              enabled: true
+          routes:
+            - id: ruoyi-auth
+              uri: lb://ruoyi-auth
+              predicates:
+                - Path=/auth/**
+              filters:
+                - name: CacheRequestBody
+                  args:
+                    bodyClass: java.lang.String
+                - ValidateCodeFilter
+                - StripPrefix=1
+            - id: ruoyi-system
+              uri: lb://ruoyi-system
+              predicates:
+                - Path=/system/**
+              filters:
+                - StripPrefix=1
+            - id: zheagri-product-service
+              uri: lb://zheagri-product-service
+              predicates:
+                - Path=/agri/product/**
+              filters:
+                - StripPrefix=1
+            - id: zheagri-order-service
+              uri: lb://zheagri-order-service
+              predicates:
+                - Path=/agri/order/**
+              filters:
+                - StripPrefix=1
+            - id: zheagri-stock-service
+              uri: lb://zheagri-stock-service
+              predicates:
+                - Path=/agri/stock/**
+              filters:
+                - StripPrefix=1
+            - id: zheagri-trace-service
+              uri: lb://zheagri-trace-service
+              predicates:
+                - Path=/agri/trace/**
+              filters:
+                - StripPrefix=1
+            - id: zheagri-supplier-service
+              uri: lb://zheagri-supplier-service
+              predicates:
+                - Path=/agri/supplier/**
+              filters:
+                - StripPrefix=1
+            - id: zheagri-marketing-service
+              uri: lb://zheagri-marketing-service
+              predicates:
+                - Path=/agri/marketing/**
+              filters:
+                - StripPrefix=1
+            - id: zheagri-logistics-service
+              uri: lb://zheagri-logistics-service
+              predicates:
+                - Path=/agri/logistics/**
+              filters:
+                - StripPrefix=1
+            - id: zheagri-settlement-service
+              uri: lb://zheagri-settlement-service
+              predicates:
+                - Path=/agri/settlement/**
+              filters:
+                - StripPrefix=1
+            - id: zheagri-statistics-service
+              uri: lb://zheagri-statistics-service
+              predicates:
+                - Path=/agri/statistics/**
+              filters:
+                - StripPrefix=1
+            - id: zheagri-admin-bff
+              uri: lb://zheagri-admin-bff
+              predicates:
+                - Path=/agri/admin-bff/**
+              filters:
+                - StripPrefix=1
+            - id: zheagri-mobile-admin-bff
+              uri: lb://zheagri-mobile-admin-bff
+              predicates:
+                - Path=/agri/mobile-admin-bff/**
+              filters:
+                - StripPrefix=1
+            - id: zheagri-shop-bff
+              uri: lb://zheagri-shop-bff
+              predicates:
+                - Path=/agri/shop-bff/**
+              filters:
+                - StripPrefix=1
+
+security:
+  captcha:
+    enabled: true
+    type: math
+  xss:
+    enabled: true
+    excludeUrls:
+      - /system/notice
+  ignore:
+    whites:
+      - /auth/logout
+      - /auth/login
+      - /auth/register
+      - /*/v2/api-docs
+      - /*/v3/api-docs
+      - /csrf
+      - /agri/product/ping
+      - /agri/product/categories
+      - /agri/product/list
+      - /agri/product/farmer/list
+      - /agri/product/farmer/**
+      - /agri/product/farmer/publish
+      - /agri/product/file-resources/**
+      - /agri/supplier/farmer/register
+      - /agri/order/ping
+      - /agri/stock/ping
+      - /agri/trace/ping
+      - /agri/supplier/ping
+      - /agri/marketing/ping
+      - /agri/logistics/ping
+      - /agri/settlement/ping
+      - /agri/statistics/ping
+      - /agri/admin-bff/ping
+      - /agri/admin-bff/dashboard
+      - /agri/admin-bff/module-metrics/**
+      - /agri/mobile-admin-bff/ping
+      - /agri/shop-bff/ping
+      - /agri/**/swagger-ui/**
+      - /agri/**/swagger-ui.html
+      - /agri/**/v3/api-docs
+      - /agri/**/v3/api-docs/**
+      - /agri/**/v3/api-docs.yaml
+      - /agri/**/img/**
+      - /agri/**/webjars/**
+      - /agri/**/doc.html
+
+springdoc:
+  webjars:
+    prefix:

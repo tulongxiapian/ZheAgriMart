@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.product.mapper.ProductCategoryMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.product.domain.ProductCategory">
+        SELECT *
+        FROM za_product_category
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                category_name LIKE CONCAT('%', #{keyword}, '%')
+                OR icon_url LIKE CONCAT('%', #{keyword}, '%')
+                OR status LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.categoryId != null and params.categoryId != ''">
+            AND category_id = #{params.categoryId}
+        </if>
+        <if test="params.parentId != null and params.parentId != ''">
+            AND parent_id = #{params.parentId}
+        </if>
+        <if test="params.categoryName != null and params.categoryName != ''">
+            AND category_name = #{params.categoryName}
+        </if>
+        <if test="params.iconUrl != null and params.iconUrl != ''">
+            AND icon_url = #{params.iconUrl}
+        </if>
+        <if test="params.sort != null and params.sort != ''">
+            AND sort = #{params.sort}
+        </if>
+        <if test="params.status != null and params.status != ''">
+            AND status = #{params.status}
+        </if>
+        ORDER BY update_time DESC, category_id DESC
+    </select>
+
+</mapper>

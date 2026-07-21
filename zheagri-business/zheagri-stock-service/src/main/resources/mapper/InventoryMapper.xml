@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.stock.mapper.InventoryMapper">
+
+    <sql id="InventoryColumns">
+        SELECT i.inventory_id AS id,
+               COALESCE(NULLIF(s.sku_name, ''), CONCAT('SKU-', i.sku_id)) AS skuName,
+               i.warehouse_name AS warehouse,
+               i.stock_qty AS quantity,
+               i.warning_qty AS safetyStock,
+               GREATEST(i.stock_qty - i.locked_qty, 0) AS turnover,
+               CASE WHEN i.stock_qty &lt;= i.warning_qty THEN '预警' ELSE '正常' END AS status,
+               i.product_id AS productId,
+               i.sku_id AS skuId,
+               i.seller_id AS sellerId,
+               i.batch_no AS batchNo,
+               DATE_FORMAT(i.create_time, '%Y-%m-%d %H:%i:%s') AS createTime,
+               DATE_FORMAT(i.update_time, '%Y-%m-%d %H:%i:%s') AS updateTime
+    </sql>
+
+    <select id="selectInventoryList" resultType="map">
+        <include refid="InventoryColumns"/>
+        FROM za_inventory i
+        LEFT JOIN zheagri_product.za_product_sku s ON s.sku_id = i.sku_id AND s.is_deleted = 0
+        WHERE i.is_deleted = 0
+        <if test="params.keyword != null and params.keyword != ''">
+            AND (
+                i.batch_no LIKE CONCAT('%', #{params.keyword}, '%')
+                OR i.warehouse_name LIKE CONCAT('%', #{params.keyword}, '%')
+                OR s.sku_name LIKE CONCAT('%', #{params.keyword}, '%')
+                OR CAST(i.inventory_id AS CHAR) = #{params.keyword}
+                OR CAST(i.product_id AS CHAR) = #{params.keyword}
+                OR CAST(i.sku_id AS CHAR) = #{params.keyword}
+            )
+        </if>
+        <if test="params.id != null and params.id != ''">
+            AND i.inventory_id = #{params.id}
+        </if>
+        <if test="params.inventoryId != null and params.inventoryId != ''">
+            AND i.inventory_id = #{params.inventoryId}
+        </if>
+        <if test="params.productId != null and params.productId != ''">
+            AND i.product_id = #{params.productId}
+        </if>
+        <if test="params.skuId != null and params.skuId != ''">
+            AND i.sku_id = #{params.skuId}
+        </if>
+        <if test="params.sellerId != null and params.sellerId != ''">
+            AND i.seller_id = #{params.sellerId}
+        </if>
+        <if test="params.batchNo != null and params.batchNo != ''">
+            AND i.batch_no = #{params.batchNo}
+        </if>
+        <if test="params.warehouse != null and params.warehouse != ''">
+            AND i.warehouse_name LIKE CONCAT('%', #{params.warehouse}, '%')
+        </if>
+        <if test="params.status != null and params.status != ''">
+            <choose>
+                <when test="params.status == '预警' or params.status == 'warning' or params.status == 'WARN'">
+                    AND i.stock_qty &lt;= i.warning_qty
+                </when>
+                <when test="params.status == '正常' or params.status == 'normal' or params.status == 'NORMAL'">
+                    AND i.stock_qty &gt; i.warning_qty
+                </when>
+            </choose>
+        </if>
+        ORDER BY i.update_time DESC, i.inventory_id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countInventoryList" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM za_inventory i
+        LEFT JOIN zheagri_product.za_product_sku s ON s.sku_id = i.sku_id AND s.is_deleted = 0
+        WHERE i.is_deleted = 0
+        <if test="params.keyword != null and params.keyword != ''">
+            AND (
+                i.batch_no LIKE CONCAT('%', #{params.keyword}, '%')
+                OR i.warehouse_name LIKE CONCAT('%', #{params.keyword}, '%')
+                OR s.sku_name LIKE CONCAT('%', #{params.keyword}, '%')
+                OR CAST(i.inventory_id AS CHAR) = #{params.keyword}
+                OR CAST(i.product_id AS CHAR) = #{params.keyword}
+                OR CAST(i.sku_id AS CHAR) = #{params.keyword}
+            )
+        </if>
+        <if test="params.id != null and params.id != ''">
+            AND i.inventory_id = #{params.id}
+        </if>
+        <if test="params.inventoryId != null and params.inventoryId != ''">
+            AND i.inventory_id = #{params.inventoryId}
+        </if>
+        <if test="params.productId != null and params.productId != ''">
+            AND i.product_id = #{params.productId}
+        </if>
+        <if test="params.skuId != null and params.skuId != ''">
+            AND i.sku_id = #{params.skuId}
+        </if>
+        <if test="params.sellerId != null and params.sellerId != ''">
+            AND i.seller_id = #{params.sellerId}
+        </if>
+        <if test="params.batchNo != null and params.batchNo != ''">
+            AND i.batch_no = #{params.batchNo}
+        </if>
+        <if test="params.warehouse != null and params.warehouse != ''">
+            AND i.warehouse_name LIKE CONCAT('%', #{params.warehouse}, '%')
+        </if>
+        <if test="params.status != null and params.status != ''">
+            <choose>
+                <when test="params.status == '预警' or params.status == 'warning' or params.status == 'WARN'">
+                    AND i.stock_qty &lt;= i.warning_qty
+                </when>
+                <when test="params.status == '正常' or params.status == 'normal' or params.status == 'NORMAL'">
+                    AND i.stock_qty &gt; i.warning_qty
+                </when>
+            </choose>
+        </if>
+    </select>
+
+    <select id="selectInventoryDetail" resultType="map">
+        <include refid="InventoryColumns"/>
+        FROM za_inventory i
+        LEFT JOIN zheagri_product.za_product_sku s ON s.sku_id = i.sku_id AND s.is_deleted = 0
+        WHERE i.inventory_id = #{id}
+          AND i.is_deleted = 0
+        LIMIT 1
+    </select>
+
+</mapper>

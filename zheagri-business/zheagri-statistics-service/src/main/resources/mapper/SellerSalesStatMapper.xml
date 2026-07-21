@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.statistics.mapper.SellerSalesStatMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.statistics.domain.SellerSalesStat">
+        SELECT *
+        FROM za_seller_sales_stat
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                shop_name LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.statId != null and params.statId != ''">
+            AND stat_id = #{params.statId}
+        </if>
+        <if test="params.statDate != null and params.statDate != ''">
+            AND stat_date = #{params.statDate}
+        </if>
+        <if test="params.sellerId != null and params.sellerId != ''">
+            AND seller_id = #{params.sellerId}
+        </if>
+        <if test="params.shopName != null and params.shopName != ''">
+            AND shop_name = #{params.shopName}
+        </if>
+        <if test="params.orderCount != null and params.orderCount != ''">
+            AND order_count = #{params.orderCount}
+        </if>
+        <if test="params.salesAmount != null and params.salesAmount != ''">
+            AND sales_amount = #{params.salesAmount}
+        </if>
+        <if test="params.settlementAmount != null and params.settlementAmount != ''">
+            AND settlement_amount = #{params.settlementAmount}
+        </if>
+        ORDER BY update_time DESC, stat_id DESC
+    </select>
+
+</mapper>

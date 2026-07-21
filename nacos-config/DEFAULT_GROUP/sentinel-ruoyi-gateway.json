@@ -1,0 +1,106 @@
+[
+    {
+        "resource":  "ruoyi-auth",
+        "count":  800,
+        "grade":  1,
+        "limitApp":  "default",
+        "strategy":  0,
+        "controlBehavior":  0
+    },
+    {
+        "resource":  "ruoyi-system",
+        "count":  800,
+        "grade":  1,
+        "limitApp":  "default",
+        "strategy":  0,
+        "controlBehavior":  0
+    },
+    {
+        "resource":  "zheagri-product-service",
+        "count":  500,
+        "grade":  1,
+        "limitApp":  "default",
+        "strategy":  0,
+        "controlBehavior":  0
+    },
+    {
+        "resource":  "zheagri-order-service",
+        "count":  500,
+        "grade":  1,
+        "limitApp":  "default",
+        "strategy":  0,
+        "controlBehavior":  0
+    },
+    {
+        "resource":  "zheagri-stock-service",
+        "count":  500,
+        "grade":  1,
+        "limitApp":  "default",
+        "strategy":  0,
+        "controlBehavior":  0
+    },
+    {
+        "resource":  "zheagri-trace-service",
+        "count":  500,
+        "grade":  1,
+        "limitApp":  "default",
+        "strategy":  0,
+        "controlBehavior":  0
+    },
+    {
+        "resource":  "zheagri-supplier-service",
+        "count":  500,
+        "grade":  1,
+        "limitApp":  "default",
+        "strategy":  0,
+        "controlBehavior":  0
+    },
+    {
+        "resource":  "zheagri-marketing-service",
+        "count":  500,
+        "grade":  1,
+        "limitApp":  "default",
+        "strategy":  0,
+        "controlBehavior":  0
+    },
+    {
+        "resource":  "zheagri-logistics-service",
+        "count":  500,
+        "grade":  1,
+        "limitApp":  "default",
+        "strategy":  0,
+        "controlBehavior":  0
+    },
+    {
+        "resource":  "zheagri-settlement-service",
+        "count":  500,
+        "grade":  1,
+        "limitApp":  "default",
+        "strategy":  0,
+        "controlBehavior":  0
+    },
+    {
+        "resource":  "zheagri-statistics-service",
+        "count":  500,
+        "grade":  1,
+        "limitApp":  "default",
+        "strategy":  0,
+        "controlBehavior":  0
+    },
+    {
+        "resource":  "zheagri-admin-bff",
+        "count":  500,
+        "grade":  1,
+        "limitApp":  "default",
+        "strategy":  0,
+        "controlBehavior":  0
+    },
+    {
+        "resource":  "zheagri-mobile-admin-bff",
+        "count":  500,
+        "grade":  1,
+        "limitApp":  "default",
+        "strategy":  0,
+        "controlBehavior":  0
+    }
+]

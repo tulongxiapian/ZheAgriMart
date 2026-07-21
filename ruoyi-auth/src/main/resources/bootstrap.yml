@@ -1,0 +1,35 @@
+# Tomcat
+server: 
+  port: 9200
+
+# Spring
+spring: 
+  application:
+    # 应用名称
+    name: ruoyi-auth
+  profiles:
+    # 环境配置
+    active: dev
+  data:
+    redis:
+      host: ${ZHEAGRI_HOST:127.0.0.1}
+      port: 6379
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      timeout: 30s
+  cloud:
+    nacos:
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD:nacos}
+      discovery:
+        # 服务注册地址
+        server-addr: ${NACOS_HOST:127.0.0.1}:8848
+      config:
+        # 配置中心地址
+        server-addr: ${NACOS_HOST:127.0.0.1}:8848
+  config:
+    # 配置文件格式
+    file-extension: yml
+    import:
+      - optional:nacos:application-${spring.profiles.active}.${spring.config.file-extension}
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.${spring.config.file-extension}

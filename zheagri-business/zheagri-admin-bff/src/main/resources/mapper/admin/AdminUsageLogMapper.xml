@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.adminbff.mapper.AdminUsageLogMapper">
+
+    <sql id="usageWhere">
+        FROM zheagri_account.za_admin_usage_log
+        WHERE is_deleted = 0
+        <if test="params.keyword != null and params.keyword != ''">
+            AND (
+                user_name LIKE CONCAT('%', #{params.keyword}, '%')
+                OR request_uri LIKE CONCAT('%', #{params.keyword}, '%')
+                OR controller_method LIKE CONCAT('%', #{params.keyword}, '%')
+                OR request_params LIKE CONCAT('%', #{params.keyword}, '%')
+            )
+        </if>
+        <if test="params.userName != null and params.userName != ''">
+            AND user_name LIKE CONCAT('%', #{params.userName}, '%')
+        </if>
+        <if test="params.requestMethod != null and params.requestMethod != ''">
+            AND request_method = #{params.requestMethod}
+        </if>
+        <if test="params.status != null and params.status != ''">
+            AND status = #{params.status}
+        </if>
+        <if test="params.beginTime != null and params.beginTime != ''">
+            AND create_time &gt;= #{params.beginTime}
+        </if>
+        <if test="params.endTime != null and params.endTime != ''">
+            AND create_time &lt;= #{params.endTime}
+        </if>
+    </sql>
+
+    <select id="selectUsageRecords" resultType="java.util.LinkedHashMap">
+        SELECT usage_id AS id,
+               user_name AS userName,
+               request_method AS requestMethod,
+               request_uri AS requestUri,
+               controller_method AS controllerMethod,
+               request_ip AS requestIp,
+               user_agent AS userAgent,
+               request_params AS requestParams,
+               response_summary AS responseSummary,
+               status AS status,
+               error_message AS errorMessage,
+               cost_time AS costTime,
+               DATE_FORMAT(create_time, '%Y-%m-%d %H:%i:%s') AS createTime
+        <include refid="usageWhere"/>
+        ORDER BY create_time DESC, usage_id DESC
+        LIMIT #{params.offset}, #{params.pageSizeValue}
+    </select>
+
+    <select id="countUsageRecords" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        <include refid="usageWhere"/>
+    </select>
+
+    <insert id="insertUsageRecord">
+        INSERT INTO zheagri_account.za_admin_usage_log
+        (user_name, request_method, request_uri, controller_method, request_ip, user_agent,
+         request_params, response_summary, status, error_message, cost_time,
+         create_time, update_time, is_deleted)
+        VALUES
+        (#{record.userName}, #{record.requestMethod}, #{record.requestUri}, #{record.controllerMethod},
+         #{record.requestIp}, #{record.userAgent}, #{record.requestParams}, #{record.responseSummary},
+         #{record.status}, #{record.errorMessage}, #{record.costTime}, NOW(), NOW(), 0)
+    </insert>
+
+</mapper>

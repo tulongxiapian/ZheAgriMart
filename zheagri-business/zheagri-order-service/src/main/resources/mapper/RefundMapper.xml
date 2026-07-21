@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.order.mapper.RefundMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.order.domain.Refund">
+        SELECT *
+        FROM za_refund
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                refund_no LIKE CONCAT('%', #{keyword}, '%')
+                OR order_no LIKE CONCAT('%', #{keyword}, '%')
+                OR refund_reason LIKE CONCAT('%', #{keyword}, '%')
+                OR refund_status LIKE CONCAT('%', #{keyword}, '%')
+                OR remark LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.refundId != null and params.refundId != ''">
+            AND refund_id = #{params.refundId}
+        </if>
+        <if test="params.refundNo != null and params.refundNo != ''">
+            AND refund_no = #{params.refundNo}
+        </if>
+        <if test="params.orderId != null and params.orderId != ''">
+            AND order_id = #{params.orderId}
+        </if>
+        <if test="params.orderNo != null and params.orderNo != ''">
+            AND order_no = #{params.orderNo}
+        </if>
+        <if test="params.accountId != null and params.accountId != ''">
+            AND account_id = #{params.accountId}
+        </if>
+        <if test="params.refundAmount != null and params.refundAmount != ''">
+            AND refund_amount = #{params.refundAmount}
+        </if>
+        <if test="params.refundReason != null and params.refundReason != ''">
+            AND refund_reason = #{params.refundReason}
+        </if>
+        <if test="params.refundStatus != null and params.refundStatus != ''">
+            AND refund_status = #{params.refundStatus}
+        </if>
+        <if test="params.remark != null and params.remark != ''">
+            AND remark = #{params.remark}
+        </if>
+        ORDER BY update_time DESC, refund_id DESC
+    </select>
+
+</mapper>

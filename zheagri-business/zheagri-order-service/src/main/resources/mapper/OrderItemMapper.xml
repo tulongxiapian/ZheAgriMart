@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.order.mapper.OrderItemMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.order.domain.OrderItem">
+        SELECT *
+        FROM za_order_item
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                order_no LIKE CONCAT('%', #{keyword}, '%')
+                OR product_name LIKE CONCAT('%', #{keyword}, '%')
+                OR sku_name LIKE CONCAT('%', #{keyword}, '%')
+                OR product_image LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.orderItemId != null and params.orderItemId != ''">
+            AND order_item_id = #{params.orderItemId}
+        </if>
+        <if test="params.orderId != null and params.orderId != ''">
+            AND order_id = #{params.orderId}
+        </if>
+        <if test="params.orderNo != null and params.orderNo != ''">
+            AND order_no = #{params.orderNo}
+        </if>
+        <if test="params.productId != null and params.productId != ''">
+            AND product_id = #{params.productId}
+        </if>
+        <if test="params.skuId != null and params.skuId != ''">
+            AND sku_id = #{params.skuId}
+        </if>
+        <if test="params.productName != null and params.productName != ''">
+            AND product_name = #{params.productName}
+        </if>
+        <if test="params.skuName != null and params.skuName != ''">
+            AND sku_name = #{params.skuName}
+        </if>
+        <if test="params.productImage != null and params.productImage != ''">
+            AND product_image = #{params.productImage}
+        </if>
+        <if test="params.price != null and params.price != ''">
+            AND price = #{params.price}
+        </if>
+        <if test="params.quantity != null and params.quantity != ''">
+            AND quantity = #{params.quantity}
+        </if>
+        <if test="params.totalAmount != null and params.totalAmount != ''">
+            AND total_amount = #{params.totalAmount}
+        </if>
+        ORDER BY update_time DESC, order_item_id DESC
+    </select>
+
+</mapper>

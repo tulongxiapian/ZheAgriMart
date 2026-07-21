@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.adminbff.mapper.RolePermissionMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.adminbff.domain.RolePermission">
+        SELECT *
+        FROM zheagri_account.za_role_permission
+        WHERE is_deleted = 0
+        <if test="params.id != null and params.id != ''">
+            AND id = #{params.id}
+        </if>
+        <if test="params.roleId != null and params.roleId != ''">
+            AND role_id = #{params.roleId}
+        </if>
+        <if test="params.permissionId != null and params.permissionId != ''">
+            AND permission_id = #{params.permissionId}
+        </if>
+        ORDER BY update_time DESC, id DESC
+    </select>
+
+</mapper>

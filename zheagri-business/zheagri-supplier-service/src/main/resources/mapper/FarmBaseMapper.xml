@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.supplier.mapper.FarmBaseMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.supplier.domain.FarmBase">
+        SELECT *
+        FROM za_farm_base
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                base_name LIKE CONCAT('%', #{keyword}, '%')
+                OR province LIKE CONCAT('%', #{keyword}, '%')
+                OR city LIKE CONCAT('%', #{keyword}, '%')
+                OR district LIKE CONCAT('%', #{keyword}, '%')
+                OR detail_address LIKE CONCAT('%', #{keyword}, '%')
+                OR main_products LIKE CONCAT('%', #{keyword}, '%')
+                OR status LIKE CONCAT('%', #{keyword}, '%')
+                OR remark LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.baseId != null and params.baseId != ''">
+            AND base_id = #{params.baseId}
+        </if>
+        <if test="params.sellerId != null and params.sellerId != ''">
+            AND seller_id = #{params.sellerId}
+        </if>
+        <if test="params.baseName != null and params.baseName != ''">
+            AND base_name = #{params.baseName}
+        </if>
+        <if test="params.province != null and params.province != ''">
+            AND province = #{params.province}
+        </if>
+        <if test="params.city != null and params.city != ''">
+            AND city = #{params.city}
+        </if>
+        <if test="params.district != null and params.district != ''">
+            AND district = #{params.district}
+        </if>
+        <if test="params.detailAddress != null and params.detailAddress != ''">
+            AND detail_address = #{params.detailAddress}
+        </if>
+        <if test="params.longitude != null and params.longitude != ''">
+            AND longitude = #{params.longitude}
+        </if>
+        <if test="params.latitude != null and params.latitude != ''">
+            AND latitude = #{params.latitude}
+        </if>
+        <if test="params.mainProducts != null and params.mainProducts != ''">
+            AND main_products = #{params.mainProducts}
+        </if>
+        <if test="params.baseArea != null and params.baseArea != ''">
+            AND base_area = #{params.baseArea}
+        </if>
+        <if test="params.status != null and params.status != ''">
+            AND status = #{params.status}
+        </if>
+        <if test="params.remark != null and params.remark != ''">
+            AND remark = #{params.remark}
+        </if>
+        ORDER BY update_time DESC, base_id DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.settlement.mapper.WithdrawApplyMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.settlement.domain.WithdrawApply">
+        SELECT *
+        FROM za_withdraw_apply
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                withdraw_no LIKE CONCAT('%', #{keyword}, '%')
+                OR bank_name LIKE CONCAT('%', #{keyword}, '%')
+                OR bank_account LIKE CONCAT('%', #{keyword}, '%')
+                OR account_name LIKE CONCAT('%', #{keyword}, '%')
+                OR audit_status LIKE CONCAT('%', #{keyword}, '%')
+                OR audit_remark LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.withdrawId != null and params.withdrawId != ''">
+            AND withdraw_id = #{params.withdrawId}
+        </if>
+        <if test="params.withdrawNo != null and params.withdrawNo != ''">
+            AND withdraw_no = #{params.withdrawNo}
+        </if>
+        <if test="params.sellerId != null and params.sellerId != ''">
+            AND seller_id = #{params.sellerId}
+        </if>
+        <if test="params.withdrawAmount != null and params.withdrawAmount != ''">
+            AND withdraw_amount = #{params.withdrawAmount}
+        </if>
+        <if test="params.bankName != null and params.bankName != ''">
+            AND bank_name = #{params.bankName}
+        </if>
+        <if test="params.bankAccount != null and params.bankAccount != ''">
+            AND bank_account = #{params.bankAccount}
+        </if>
+        <if test="params.accountName != null and params.accountName != ''">
+            AND account_name = #{params.accountName}
+        </if>
+        <if test="params.auditStatus != null and params.auditStatus != ''">
+            AND audit_status = #{params.auditStatus}
+        </if>
+        <if test="params.auditRemark != null and params.auditRemark != ''">
+            AND audit_remark = #{params.auditRemark}
+        </if>
+        ORDER BY update_time DESC, withdraw_id DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,19 @@
+# 认证中心接口文档
+spring:
+  data:
+    redis:
+      host: ${ZHEAGRI_HOST:127.0.0.1}
+      port: 6379
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      timeout: 30s
+springdoc:
+  gatewayUrl: http://${GATEWAY_HOST:127.0.0.1}:8080/${spring.application.name}
+  api-docs:
+    enabled: true
+  info:
+    title: '认证中心接口文档'
+    description: '用户登录、令牌刷新和退出登录接口'
+    contact:
+      name: ZheAgriMart
+      url: https://zheagri.example.com

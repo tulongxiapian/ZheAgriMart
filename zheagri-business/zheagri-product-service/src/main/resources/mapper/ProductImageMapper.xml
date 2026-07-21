@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.product.mapper.ProductImageMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.product.domain.ProductImage">
+        SELECT *
+        FROM za_product_image
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                image_url LIKE CONCAT('%', #{keyword}, '%')
+                OR image_type LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.imageId != null and params.imageId != ''">
+            AND image_id = #{params.imageId}
+        </if>
+        <if test="params.productId != null and params.productId != ''">
+            AND product_id = #{params.productId}
+        </if>
+        <if test="params.imageUrl != null and params.imageUrl != ''">
+            AND image_url = #{params.imageUrl}
+        </if>
+        <if test="params.imageType != null and params.imageType != ''">
+            AND image_type = #{params.imageType}
+        </if>
+        <if test="params.sort != null and params.sort != ''">
+            AND sort = #{params.sort}
+        </if>
+        ORDER BY update_time DESC, image_id DESC
+    </select>
+
+</mapper>

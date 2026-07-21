@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.adminbff.mapper.RoleMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.adminbff.domain.Role">
+        SELECT *
+        FROM zheagri_account.za_role
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                role_code LIKE CONCAT('%', #{keyword}, '%')
+                OR role_name LIKE CONCAT('%', #{keyword}, '%')
+                OR role_type LIKE CONCAT('%', #{keyword}, '%')
+                OR status LIKE CONCAT('%', #{keyword}, '%')
+                OR remark LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.roleId != null and params.roleId != ''">
+            AND role_id = #{params.roleId}
+        </if>
+        <if test="params.roleCode != null and params.roleCode != ''">
+            AND role_code = #{params.roleCode}
+        </if>
+        <if test="params.roleName != null and params.roleName != ''">
+            AND role_name = #{params.roleName}
+        </if>
+        <if test="params.roleType != null and params.roleType != ''">
+            AND role_type = #{params.roleType}
+        </if>
+        <if test="params.sort != null and params.sort != ''">
+            AND sort = #{params.sort}
+        </if>
+        <if test="params.status != null and params.status != ''">
+            AND status = #{params.status}
+        </if>
+        <if test="params.remark != null and params.remark != ''">
+            AND remark = #{params.remark}
+        </if>
+        ORDER BY update_time DESC, role_id DESC
+    </select>
+
+</mapper>

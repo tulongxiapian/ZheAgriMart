@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.supplier.mapper.SellerCertificationMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.supplier.domain.SellerCertification">
+        SELECT *
+        FROM za_seller_certification
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                cert_type LIKE CONCAT('%', #{keyword}, '%')
+                OR cert_name LIKE CONCAT('%', #{keyword}, '%')
+                OR cert_no LIKE CONCAT('%', #{keyword}, '%')
+                OR file_url LIKE CONCAT('%', #{keyword}, '%')
+                OR audit_status LIKE CONCAT('%', #{keyword}, '%')
+                OR audit_remark LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.certId != null and params.certId != ''">
+            AND cert_id = #{params.certId}
+        </if>
+        <if test="params.sellerId != null and params.sellerId != ''">
+            AND seller_id = #{params.sellerId}
+        </if>
+        <if test="params.certType != null and params.certType != ''">
+            AND cert_type = #{params.certType}
+        </if>
+        <if test="params.certName != null and params.certName != ''">
+            AND cert_name = #{params.certName}
+        </if>
+        <if test="params.certNo != null and params.certNo != ''">
+            AND cert_no = #{params.certNo}
+        </if>
+        <if test="params.fileUrl != null and params.fileUrl != ''">
+            AND file_url = #{params.fileUrl}
+        </if>
+        <if test="params.auditStatus != null and params.auditStatus != ''">
+            AND audit_status = #{params.auditStatus}
+        </if>
+        <if test="params.auditRemark != null and params.auditRemark != ''">
+            AND audit_remark = #{params.auditRemark}
+        </if>
+        ORDER BY update_time DESC, cert_id DESC
+    </select>
+
+</mapper>

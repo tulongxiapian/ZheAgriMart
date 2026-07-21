@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zheagri.statistics.mapper.ProductSalesRankMapper">
+
+    <select id="selectActiveList" resultType="com.zheagri.statistics.domain.ProductSalesRank">
+        SELECT *
+        FROM za_product_sales_rank
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                product_name LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="params.rankId != null and params.rankId != ''">
+            AND rank_id = #{params.rankId}
+        </if>
+        <if test="params.statDate != null and params.statDate != ''">
+            AND stat_date = #{params.statDate}
+        </if>
+        <if test="params.productId != null and params.productId != ''">
+            AND product_id = #{params.productId}
+        </if>
+        <if test="params.productName != null and params.productName != ''">
+            AND product_name = #{params.productName}
+        </if>
+        <if test="params.saleQty != null and params.saleQty != ''">
+            AND sale_qty = #{params.saleQty}
+        </if>
+        <if test="params.salesAmount != null and params.salesAmount != ''">
+            AND sales_amount = #{params.salesAmount}
+        </if>
+        <if test="params.rankNo != null and params.rankNo != ''">
+            AND rank_no = #{params.rankNo}
+        </if>
+        ORDER BY update_time DESC, rank_id DESC
+    </select>
+
+</mapper>

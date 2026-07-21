@@ -1,0 +1,35 @@
+# Tomcat
+server:
+  port: 9201
+
+# Spring
+spring: 
+  application:
+    # 搴旂敤鍚嶇О
+    name: ruoyi-system
+  profiles:
+    # 鐜閰嶇疆
+    active: dev
+  data:
+    redis:
+      host: ${ZHEAGRI_HOST:127.0.0.1}
+      port: 6379
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      timeout: 30s
+  cloud:
+    nacos:
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD:nacos}
+      discovery:
+        # 鏈嶅姟娉ㄥ唽鍦板潃
+        server-addr: ${NACOS_HOST:127.0.0.1}:8848
+      config:
+        # 閰嶇疆涓績鍦板潃
+        server-addr: ${NACOS_HOST:127.0.0.1}:8848
+  config:
+    # 閰嶇疆鏂囦欢鏍煎紡
+    file-extension: yml
+    import:
+      - optional:nacos:application-${spring.profiles.active}.${spring.config.file-extension}
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.${spring.config.file-extension}
