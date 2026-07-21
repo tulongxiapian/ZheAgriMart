@@ -31,9 +31,10 @@
       <h2>浙江当季优选</h2>
       <RouterLink to="/products">全部商品 <el-icon><ArrowRight /></el-icon></RouterLink>
     </div>
-    <div class="product-grid">
+    <div v-if="featured.length" class="product-grid">
       <ProductCard v-for="item in featured" :key="item.id" :product="item" />
     </div>
+    <el-empty v-else description="暂无已上架商品" />
   </section>
 
   <section class="service-band">
@@ -53,16 +54,18 @@
 </template>
 
 <script setup>
+import { onMounted, ref } from 'vue'
 import ProductCard from '@/components/ProductCard.vue'
-import { imageAssets, products } from '@/data/products'
+import { imageAssets } from '@/data/products'
+import { fetchFeaturedProducts, fetchHomeSummary } from '@/api/shop'
 
-const featured = products.slice(0, 4)
-const stats = [
-  { label: '浙江产地合作', value: '11城' },
-  { label: '在售农品', value: '260+' },
-  { label: '订单履约率', value: '98.6%' },
-  { label: '溯源批次', value: '8,000+' }
-]
+const featured = ref([])
+const stats = ref([
+  { label: '覆盖城市', value: '0城' },
+  { label: '在售农品', value: '0' },
+  { label: '订单履约率', value: '0%' },
+  { label: '溯源批次', value: '0' }
+])
 
 const steps = [
   { title: '产地优选', desc: '合作社、农场和茶场入驻审核，建立标准化商品档案。', icon: 'Location' },
@@ -70,4 +73,22 @@ const steps = [
   { title: '冷链履约', desc: '鲜果、净菜等高时效商品按城市履约规则发运。', icon: 'Van' },
   { title: '结算协同', desc: '订单、佣金和卖家结算数据在平台统一归集。', icon: 'Tickets' }
 ]
+
+function applySummary(summary) {
+  stats.value = [
+    { label: '覆盖城市', value: `${Number(summary.cityCount || 0)}城` },
+    { label: '在售农品', value: String(Number(summary.onSaleProductCount || 0)) },
+    { label: '订单履约率', value: summary.fulfillmentRate || '0%' },
+    { label: '溯源批次', value: String(Number(summary.traceBatchCount || 0)) }
+  ]
+}
+
+onMounted(async () => {
+  const [summary, products] = await Promise.all([
+    fetchHomeSummary(),
+    fetchFeaturedProducts(4)
+  ])
+  applySummary(summary)
+  featured.value = products
+})
 </script>

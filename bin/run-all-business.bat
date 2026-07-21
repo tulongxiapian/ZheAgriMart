@@ -1,6 +1,7 @@
 @echo off
 setlocal
 
+call "%~dp0set-runtime-env.bat"
 set BASE_DIR=%~dp0..
 
 echo.

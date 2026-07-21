@@ -19,7 +19,7 @@
         <strong>品类</strong>
         <div class="category-chip-list" role="list" aria-label="商品品类筛选">
           <button
-            v-for="item in categories"
+            v-for="item in categoryOptions"
             :key="item"
             type="button"
             class="category-chip"
@@ -45,9 +45,10 @@
         <span>共 {{ filteredProducts.length }} 件商品</span>
         <el-tag type="success" effect="plain">产地直发</el-tag>
       </div>
-      <div class="product-grid">
+      <div v-if="filteredProducts.length" class="product-grid">
         <ProductCard v-for="item in filteredProducts" :key="item.id" :product="item" />
       </div>
+      <el-empty v-else description="暂无符合条件的已上架商品" />
     </section>
   </section>
 </template>
@@ -56,7 +57,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import ProductCard from '@/components/ProductCard.vue'
-import { categories } from '@/data/products'
 import { fetchProducts } from '@/api/shop'
 
 const route = useRoute()
@@ -69,11 +69,16 @@ watch(() => route.query.keyword, (value) => {
   keyword.value = value || ''
 })
 
+const categoryOptions = computed(() => {
+  const dynamic = rows.value.map((item) => item.category).filter(Boolean)
+  return ['全部', ...new Set(dynamic)]
+})
+
 const filteredProducts = computed(() => {
   const text = keyword.value.trim()
   const result = rows.value.filter((item) => {
     const inCategory = category.value === '全部' || item.category === category.value
-    const inKeyword = !text || [item.productName, item.origin, item.sellerName, item.category].some((field) => String(field).includes(text))
+    const inKeyword = !text || [item.productName, item.origin, item.sellerName, item.category].some((field) => String(field || '').includes(text))
     return inCategory && inKeyword
   })
 

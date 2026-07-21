@@ -12,7 +12,7 @@ spring:
     active: dev
   data:
     redis:
-      host: ${ZHEAGRI_HOST:127.0.0.1}
+      host: ${ZHEAGRI_HOST:118.178.125.132}
       port: 6379
       password: ${REDIS_PASSWORD:}
       database: 0
@@ -23,23 +23,23 @@ spring:
       password: ${NACOS_PASSWORD:nacos}
       discovery:
         # 服务注册地址
-        server-addr: ${NACOS_HOST:127.0.0.1}:8848
+        server-addr: ${NACOS_HOST:118.178.125.132}:8848
       config:
         # 配置中心地址
-        server-addr: ${NACOS_HOST:127.0.0.1}:8848
+        server-addr: ${NACOS_HOST:118.178.125.132}:8848
     sentinel:
       # 取消控制台懒加载
       eager: true
       transport:
         # 控制台地址
-        dashboard: ${SENTINEL_HOST:127.0.0.1}:8080
+        dashboard: ${SENTINEL_HOST:118.178.125.132}:8080
       # nacos配置持久化
       datasource:
         ds1:
           nacos:
             username: ${NACOS_USERNAME:nacos}
             password: ${NACOS_PASSWORD:nacos}
-            server-addr: ${NACOS_HOST:127.0.0.1}:8848
+            server-addr: ${NACOS_HOST:118.178.125.132}:8848
             dataId: sentinel-ruoyi-gateway
             groupId: DEFAULT_GROUP
             data-type: json

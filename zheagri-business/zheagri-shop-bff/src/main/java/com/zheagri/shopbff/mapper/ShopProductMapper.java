@@ -11,6 +11,12 @@ import org.apache.ibatis.annotations.Param;
  */
 public interface ShopProductMapper extends BaseMapper<ShopProductQuery>
 {
+    List<Map<String, Object>> selectShopProducts(@Param("keyword") String keyword,
+                                                 @Param("category") String category,
+                                                 @Param("limit") Integer limit);
+
+    Map<String, Object> selectHomeSummary();
+
     Map<String, Object> selectShopProduct(@Param("productId") Long productId);
 
     List<Map<String, Object>> selectCertifications(@Param("productId") Long productId);

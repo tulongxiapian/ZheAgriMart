@@ -12,18 +12,65 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 @Service
 public class ShopProductServiceImpl implements ShopProductService
 {
-    private static final String DEFAULT_IMAGE = "https://mecknc.widen.net/content/pheuhm2x0w/jpeg/farmers-market-seasonal-vegetables.jpeg?w=960&h=540&crop=yes&position=c&color=ffffffff&quality=86&u=rh7mcq";
-
     private final ShopProductMapper shopProductMapper;
 
     public ShopProductServiceImpl(ShopProductMapper shopProductMapper)
     {
         this.shopProductMapper = shopProductMapper;
+    }
+
+    @Override
+    public AjaxResult list(Map<String, String> params)
+    {
+        String keyword = clean(params == null ? null : params.get("keyword"));
+        String category = clean(params == null ? null : params.get("category"));
+        Integer limit = positiveInt(params == null ? null : params.get("limit"), 0);
+        List<Map<String, Object>> rows = safeList(shopProductMapper.selectShopProducts(keyword, category, limit))
+                .stream()
+                .map(this::mapProduct)
+                .collect(Collectors.toList());
+        return AjaxResult.success(rows);
+    }
+
+    @Override
+    public AjaxResult featured(Integer limit)
+    {
+        int size = limit == null || limit <= 0 ? 4 : Math.min(limit, 12);
+        List<Map<String, Object>> rows = safeList(shopProductMapper.selectShopProducts(null, null, size))
+                .stream()
+                .map(this::mapProduct)
+                .collect(Collectors.toList());
+        return AjaxResult.success(rows);
+    }
+
+    @Override
+    public AjaxResult homeSummary()
+    {
+        Map<String, Object> row = shopProductMapper.selectHomeSummary();
+        Map<String, Object> data = new LinkedHashMap<>();
+        long cityCount = longValue(value(row, "cityCount"), 0L);
+        long onSaleProductCount = longValue(value(row, "onSaleProductCount"), 0L);
+        long saleCount = longValue(value(row, "saleCount"), 0L);
+        long traceBatchCount = longValue(value(row, "traceBatchCount"), 0L);
+        long orderCount = longValue(value(row, "orderCount"), 0L);
+        long finishedOrderCount = longValue(value(row, "finishedOrderCount"), 0L);
+        long sellerCount = longValue(value(row, "sellerCount"), 0L);
+
+        data.put("cityCount", cityCount);
+        data.put("onSaleProductCount", onSaleProductCount);
+        data.put("saleCount", saleCount);
+        data.put("traceBatchCount", traceBatchCount);
+        data.put("orderCount", orderCount);
+        data.put("finishedOrderCount", finishedOrderCount);
+        data.put("sellerCount", sellerCount);
+        data.put("fulfillmentRate", percentage(finishedOrderCount, orderCount));
+        return AjaxResult.success(data);
     }
 
     @Override
@@ -96,8 +143,9 @@ public class ShopProductServiceImpl implements ShopProductService
                 return null;
             }
             Map<String, Object> batch = new LinkedHashMap<>(row);
-            batch.put("status", "1".equals(text(batch.get("statusCode"))) ? "停用" : "可追溯");
-            batch.put("checkStatus", "1".equals(text(batch.get("statusCode"))) ? "待复核" : "已检测");
+            boolean disabled = "1".equals(text(batch.get("statusCode")));
+            batch.put("status", disabled ? "停用" : "可追溯");
+            batch.put("checkStatus", disabled ? "待复核" : "已检测");
             batch.put("coldChain", "全程冷链");
             batch.put("tracePath", tracePath(batch.get("traceCode")));
             batch.put("nodes", selectTraceNodes(longValue(batch.get("id"), 0L)));
@@ -117,34 +165,38 @@ public class ShopProductServiceImpl implements ShopProductService
         }
         try
         {
-            List<Map<String, Object>> rows = shopProductMapper.selectTraceNodes(traceBatchId);
-            return rows == null || rows.isEmpty() ? defaultTraceNodes() : rows;
+            return safeList(shopProductMapper.selectTraceNodes(traceBatchId));
         }
         catch (RuntimeException e)
         {
-            return defaultTraceNodes();
+            return List.of();
         }
     }
 
     private Map<String, Object> mapProduct(Map<String, Object> row)
     {
         Map<String, Object> item = new LinkedHashMap<>(row);
-        item.put("category", text(row.get("category")).isBlank() ? "鲜果" : text(row.get("category")));
-        item.put("origin", text(row.get("origin")).isBlank() ? text(row.get("originDetail")) : text(row.get("origin")));
-        item.put("image", text(row.get("image")).isBlank() ? DEFAULT_IMAGE : row.get("image"));
-        item.put("price", number(row.get("price")));
-        item.put("marketPrice", number(row.get("marketPrice")));
-        item.put("stock", 999);
+        String sourceType = sourceType(row.get("remark"));
+        String origin = firstNonBlank(row.get("origin"), row.get("originDetail"), row.get("originCity"), "浙江产地");
+        BigDecimal price = number(firstNonBlank(row.get("price"), row.get("minPrice")));
+        BigDecimal marketPrice = number(firstNonBlank(row.get("marketPrice"), row.get("maxPrice"), price));
+
+        item.put("category", firstNonBlank(row.get("category"), "未分类"));
+        item.put("origin", origin);
+        item.put("image", text(row.get("image")));
+        item.put("price", price);
+        item.put("marketPrice", marketPrice.compareTo(BigDecimal.ZERO) > 0 ? marketPrice : price);
+        item.put("stock", longValue(row.get("stock"), 0L));
         item.put("status", statusText(row.get("statusCode")));
         item.put("auditStatus", auditText(row.get("auditCode")));
-        item.put("sellerName", sellerName(row.get("sellerId"), row.get("remark")));
-        item.put("sourceType", sourceType(row.get("remark")));
-        item.put("isFarmerProduct", "农户发布".equals(item.get("sourceType")) ? "1" : "0");
-        item.put("rating", BigDecimal.valueOf(4.8));
-        item.put("traceCode", "TR-ZJ-" + String.valueOf(row.get("id")));
-        item.put("tracePath", tracePath(item.get("traceCode")));
-        item.put("description", text(row.get("subtitle")).isBlank() ? text(row.get("productName")) : text(row.get("subtitle")));
-        item.put("tags", tags(row.get("subtitle"), item.get("sourceType")));
+        item.put("sellerName", firstNonBlank(row.get("sellerName"), sellerName(row.get("sellerId"), row.get("remark"))));
+        item.put("sourceType", sourceType);
+        item.put("isFarmerProduct", "农户发布".equals(sourceType) ? "1" : "0");
+        item.put("rating", BigDecimal.ZERO);
+        item.put("traceCode", "");
+        item.put("tracePath", "");
+        item.put("description", firstNonBlank(row.get("subtitle"), row.get("productName"), ""));
+        item.put("tags", tags(row.get("subtitle"), sourceType));
         item.put("specs", specs(row.get("skuName"), row.get("unit")));
         return item;
     }
@@ -196,23 +248,6 @@ public class ShopProductServiceImpl implements ShopProductService
         return "待完善";
     }
 
-    private List<Map<String, Object>> defaultTraceNodes()
-    {
-        return Arrays.asList(
-                traceNode("产地采收", "产地完成分级采收"),
-                traceNode("质量检测", "平台质量检测合格"),
-                traceNode("入仓发运", "卖家完成打包发运")
-        );
-    }
-
-    private Map<String, Object> traceNode(String title, String desc)
-    {
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("title", title);
-        data.put("desc", desc);
-        return data;
-    }
-
     private String tracePath(Object traceCode)
     {
         String code = text(traceCode);
@@ -236,7 +271,7 @@ public class ShopProductServiceImpl implements ShopProductService
         {
             return parts[1];
         }
-        return "卖家#" + String.valueOf(sellerId);
+        return "卖家#" + text(sellerId);
     }
 
     private List<String> tags(Object subtitle, Object sourceType)
@@ -244,22 +279,31 @@ public class ShopProductServiceImpl implements ShopProductService
         List<String> result = new ArrayList<>();
         if ("农户发布".equals(String.valueOf(sourceType)))
         {
-            result.addAll(Arrays.asList("农户直供", "产地现发", "平台溯源"));
+            result.add("农户直供");
         }
-        else if (!text(subtitle).isBlank())
+        if (!text(subtitle).isBlank())
         {
-            result.addAll(Arrays.stream(text(subtitle).split("[、，,]")).filter(s -> !s.isBlank()).limit(3).toList());
+            result.addAll(Arrays.stream(text(subtitle).split("[、，,]"))
+                    .map(String::trim)
+                    .filter(s -> !s.isBlank())
+                    .limit(3)
+                    .collect(Collectors.toList()));
         }
-        if (result.isEmpty())
-        {
-            result.addAll(Arrays.asList("浙江产地", "平台优选", "品质溯源"));
-        }
-        return result;
+        return result.stream().distinct().limit(3).collect(Collectors.toList());
     }
 
     private List<String> specs(Object skuName, Object unit)
     {
-        return Arrays.asList(text(skuName).isBlank() ? "默认规格" : text(skuName), text(unit).isBlank() ? "件" : text(unit), "产地直发");
+        List<String> result = new ArrayList<>();
+        if (!text(skuName).isBlank())
+        {
+            result.add(text(skuName));
+        }
+        if (!text(unit).isBlank())
+        {
+            result.add(text(unit));
+        }
+        return result;
     }
 
     private String statusText(Object value)
@@ -280,9 +324,32 @@ public class ShopProductServiceImpl implements ShopProductService
         };
     }
 
+    private String percentage(long numerator, long denominator)
+    {
+        if (denominator <= 0)
+        {
+            return "0%";
+        }
+        BigDecimal value = BigDecimal.valueOf(numerator)
+                .multiply(BigDecimal.valueOf(100))
+                .divide(BigDecimal.valueOf(denominator), 1, RoundingMode.HALF_UP);
+        return value.stripTrailingZeros().toPlainString() + "%";
+    }
+
+    private Object value(Map<String, Object> row, String key)
+    {
+        return row == null ? null : row.get(key);
+    }
+
     private List<Map<String, Object>> safeList(List<Map<String, Object>> rows)
     {
         return rows == null ? List.of() : rows;
+    }
+
+    private Integer positiveInt(Object value, int fallback)
+    {
+        long parsed = longValue(value, fallback);
+        return parsed > 0 ? (int) Math.min(parsed, 100) : null;
     }
 
     private BigDecimal number(Object value)
@@ -311,6 +378,24 @@ public class ShopProductServiceImpl implements ShopProductService
         {
             return fallback;
         }
+    }
+
+    private String firstNonBlank(Object... values)
+    {
+        for (Object value : values)
+        {
+            String text = text(value);
+            if (!text.isBlank())
+            {
+                return text;
+            }
+        }
+        return "";
+    }
+
+    private String clean(String value)
+    {
+        return value == null ? null : value.trim();
     }
 
     private String text(Object value)

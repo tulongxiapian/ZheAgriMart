@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import request from '@/utils/request'
-import { products, enrichProduct, imageAssets, sellers, traceRecords } from '@/data/products'
+import { imageAssets } from '@/data/products'
 
 const farmerProfileKey = 'zheagri-farmer-profile'
 const farmerProductsKey = 'zheagri-farmer-products'
@@ -14,29 +14,100 @@ function fileToDataUrl(file) {
   })
 }
 
+function apiBasePrefix() {
+  const base = String(import.meta.env.VITE_APP_BASE_API || '').trim()
+  if (!base || base === '/') return ''
+  return base.replace(/\/$/, '')
+}
+
+function displayImageUrl(url) {
+  const text = String(url || '').trim()
+  if (!text) return ''
+  if (/^(https?:)?\/\//i.test(text) || text.startsWith('data:') || text.startsWith('blob:')) return text
+  if (text.startsWith('/dev-api/')) return text
+  if (text.startsWith('/agri/')) return apiBasePrefix() + text
+  return text
+}
+
 function readRows(result) {
   const rows = result?.rows || result?.data?.rows || result?.data || result
   return Array.isArray(rows) ? rows : []
 }
 
-function normalizeTraceRecord(record) {
-  if (!record) {
-    return null
+function readData(result, fallback = {}) {
+  const data = result?.data || result
+  return data && typeof data === 'object' && !Array.isArray(data) ? data : fallback
+}
+
+function toNumber(value, fallback = 0) {
+  const number = Number(value)
+  return Number.isFinite(number) ? number : fallback
+}
+
+function toArray(value) {
+  if (Array.isArray(value)) return value.filter(Boolean)
+  if (typeof value === 'string' && value.trim()) {
+    return value.split(/[、，,|]/).map((item) => item.trim()).filter(Boolean)
   }
+  return []
+}
+
+function normalizeProduct(record = {}) {
+  const id = record.id ?? record.productId
+  const price = toNumber(record.price ?? record.minPrice)
+  const marketPrice = toNumber(record.marketPrice ?? record.maxPrice, price)
+  const tags = toArray(record.tags)
+  const subtitleTags = toArray(record.subtitle)
+  const specs = toArray(record.specs)
+  const skuName = record.skuName || record.sku_name
+  const unit = record.unit || '份'
+
   return {
     ...record,
-    image: record.image || imageAssets.market,
-    nodes: Array.isArray(record.nodes) && record.nodes.length ? record.nodes : [
-      { title: '产地采收', desc: `${record.origin || '浙江产地'}完成分级采收` },
-      { title: '质量检测', desc: '平台质量检测合格' },
-      { title: '入仓发运', desc: `${record.sellerName || '卖家'}完成打包发运` }
-    ]
+    id,
+    productName: record.productName || record.product_name || '',
+    shortName: record.shortName || record.productName || record.product_name || '',
+    image: displayImageUrl(record.image || record.mainImage || record.main_image),
+    origin: record.origin || [record.originCity, record.originDistrict].filter(Boolean).join('') || record.originDetail || '',
+    sellerName: record.sellerName || record.shopName || record.supplierName || '',
+    category: record.category || record.categoryName || '未分类',
+    price,
+    marketPrice: marketPrice || price,
+    stock: toNumber(record.stock),
+    status: record.status || '',
+    unit,
+    rating: toNumber(record.rating),
+    sold: toNumber(record.sold ?? record.saleCount),
+    description: record.description || record.subtitle || record.productName || '',
+    tags: tags.length ? tags : subtitleTags.slice(0, 3),
+    specs: specs.length ? specs : [skuName, unit].filter(Boolean)
+  }
+}
+
+function normalizeTraceRecord(record) {
+  if (!record) return null
+  return {
+    ...record,
+    image: displayImageUrl(record.image || record.productImage),
+    nodes: Array.isArray(record.nodes) ? record.nodes : []
+  }
+}
+
+function emptyProductDetail() {
+  return {
+    product: null,
+    certifications: [],
+    reviews: [],
+    traceBatch: null,
+    trustSummary: {}
   }
 }
 
 function normalizeProductDetail(payload) {
   const source = payload?.product || payload
-  const product = enrichProduct(source)
+  if (!source) return emptyProductDetail()
+
+  const product = normalizeProduct(source)
   const certifications = Array.isArray(payload?.certifications) ? payload.certifications : []
   const reviews = Array.isArray(payload?.reviews) ? payload.reviews : []
   const traceBatch = payload?.traceBatch || null
@@ -44,15 +115,15 @@ function normalizeProductDetail(payload) {
     certificationCount: certifications.length,
     reviewCount: reviews.length,
     averageScore: product.rating,
-    hasTrace: Boolean(product.traceCode),
-    traceCode: product.traceCode,
-    tracePath: product.tracePath || (product.traceCode ? `/trace?code=${encodeURIComponent(product.traceCode)}` : ''),
-    evidenceLevel: '待完善'
+    hasTrace: Boolean(product.traceCode || traceBatch?.traceCode),
+    traceCode: product.traceCode || traceBatch?.traceCode || '',
+    tracePath: product.tracePath || traceBatch?.tracePath || '',
+    evidenceLevel: ''
   }
 
   product.traceCode = product.traceCode || trustSummary.traceCode || traceBatch?.traceCode
   product.tracePath = product.tracePath || trustSummary.tracePath || traceBatch?.tracePath
-  product.rating = trustSummary.averageScore || product.rating
+  product.rating = toNumber(trustSummary.averageScore, product.rating)
   return { product, certifications, reviews, traceBatch, trustSummary }
 }
 
@@ -76,9 +147,9 @@ export async function uploadProductImage(file) {
         'Content-Type': 'multipart/form-data'
       }
     })
-    const url = result?.data?.url || result?.url
+    const url = result?.data?.url || result?.data?.fileUrl || result?.url
     if (url) {
-      return { url, mode: 'remote' }
+      return { url, displayUrl: displayImageUrl(url), mode: 'remote' }
     }
   } catch {}
   return { url: await fileToDataUrl(file), mode: 'local' }
@@ -98,7 +169,7 @@ export function saveLocalFarmerProfile(profile) {
 
 export function readLocalFarmerProducts() {
   try {
-    return JSON.parse(localStorage.getItem(farmerProductsKey) || '[]').map(enrichProduct)
+    return JSON.parse(localStorage.getItem(farmerProductsKey) || '[]').map(normalizeProduct)
   } catch {
     return []
   }
@@ -107,34 +178,56 @@ export function readLocalFarmerProducts() {
 function saveLocalFarmerProduct(product) {
   const rows = readLocalFarmerProducts()
   const next = rows.filter((item) => String(item.id) !== String(product.id))
-  next.unshift(enrichProduct(product))
+  next.unshift(normalizeProduct(product))
   localStorage.setItem(farmerProductsKey, JSON.stringify(next))
-}
-
-function mergeProducts(remoteRows) {
-  const rows = Array.isArray(remoteRows) && remoteRows.length ? remoteRows.map(enrichProduct) : products
-  const localRows = readLocalFarmerProducts()
-  const ids = new Set(localRows.map((item) => String(item.id)))
-  return [...localRows, ...rows.filter((item) => !ids.has(String(item.id)))]
 }
 
 export async function fetchProducts(params = {}) {
   try {
     const result = await request({
-      url: '/agri/product/list',
+      url: '/agri/shop-bff/products',
       method: 'get',
       params
     })
-    return mergeProducts(readRows(result))
+    return readRows(result).map(normalizeProduct)
   } catch {}
-  return mergeProducts(products)
+  return []
+}
+
+export async function fetchFeaturedProducts(limit = 4) {
+  try {
+    const result = await request({
+      url: '/agri/shop-bff/products/featured',
+      method: 'get',
+      params: { limit }
+    })
+    return readRows(result).map(normalizeProduct)
+  } catch {}
+  return []
+}
+
+export async function fetchHomeSummary() {
+  const fallback = {
+    cityCount: 0,
+    onSaleProductCount: 0,
+    saleCount: 0,
+    traceBatchCount: 0,
+    orderCount: 0,
+    finishedOrderCount: 0,
+    sellerCount: 0,
+    fulfillmentRate: '0%'
+  }
+  try {
+    const result = await request({
+      url: '/agri/shop-bff/products/home-summary',
+      method: 'get'
+    })
+    return { ...fallback, ...readData(result, fallback) }
+  } catch {}
+  return fallback
 }
 
 export async function fetchProductDetail(id) {
-  const local = readLocalFarmerProducts().find((item) => String(item.id) === String(id))
-  if (local) {
-    return normalizeProductDetail(local)
-  }
   try {
     const result = await request({
       url: '/agri/shop-bff/products/' + id,
@@ -145,7 +238,7 @@ export async function fetchProductDetail(id) {
       return normalizeProductDetail(detail)
     }
   } catch {}
-  return normalizeProductDetail(products.find((item) => String(item.id) === String(id)))
+  return emptyProductDetail()
 }
 
 export async function fetchSellers(params = {}) {
@@ -155,12 +248,21 @@ export async function fetchSellers(params = {}) {
       method: 'get',
       params
     })
-    const rows = readRows(result)
-    if (rows.length) {
-      return rows
-    }
+    return readRows(result).map((item) => ({
+      ...item,
+      id: item.id || item.sellerId,
+      supplierName: item.supplierName || item.shopName || item.shop_name || '',
+      city: item.city || [item.province, item.district].filter(Boolean).join('') || '',
+      image: displayImageUrl(item.image || item.coverImage),
+      level: item.level || item.sellerType || '合作主体',
+      score: toNumber(item.score),
+      productCount: toNumber(item.productCount),
+      highlights: toArray(item.highlights || item.remark).slice(0, 3),
+      contact: item.contact || item.contactName || item.contact_name || '',
+      phone: item.phone || item.contactPhone || item.contact_phone || ''
+    }))
   } catch {}
-  return sellers
+  return []
 }
 
 export async function fetchTraceRecords(params = {}) {
@@ -170,12 +272,9 @@ export async function fetchTraceRecords(params = {}) {
       method: 'get',
       params
     })
-    const rows = readRows(result)
-    if (rows.length) {
-      return rows.map(normalizeTraceRecord)
-    }
+    return readRows(result).map(normalizeTraceRecord).filter(Boolean)
   } catch {}
-  return traceRecords.map(normalizeTraceRecord)
+  return []
 }
 
 export async function fetchTraceRecordByCode(traceCode) {
@@ -192,9 +291,7 @@ export async function fetchTraceRecordByCode(traceCode) {
       return record
     }
   } catch {}
-  return normalizeTraceRecord(
-    traceRecords.find((item) => item.traceCode === traceCode || item.batchNo === traceCode)
-  )
+  return null
 }
 
 export async function registerFarmer(payload) {
@@ -222,7 +319,7 @@ export async function registerFarmer(payload) {
       ...payload
     }
     saveLocalFarmerProfile(profile)
-    return { code: 200, msg: '农户注册成功', data: profile }
+    return { code: 200, msg: '农户注册已保存，等待后台审核', data: profile }
   }
 }
 
@@ -233,47 +330,43 @@ export async function fetchFarmerProducts(farmerId) {
       method: 'get',
       params: { farmerId }
     })
-    const rows = readRows(result)
-    if (rows.length) {
-      return rows.map(enrichProduct)
-    }
+    return readRows(result).map(normalizeProduct)
   } catch {}
   return readLocalFarmerProducts().filter((item) => !farmerId || String(item.farmerId) === String(farmerId))
 }
 
 export async function publishFarmerProduct(payload) {
-  const product = {
+  const product = normalizeProduct({
     id: 'FP' + Date.now(),
     sourceType: '农户发布',
     isFarmerProduct: '1',
     auditStatus: '待审核',
-    status: '上架',
-    unit: '件',
-    marketPrice: Number(payload.price || 0) + 20,
-    rating: 4.8,
+    status: '待审核',
+    unit: payload.unit || '份',
+    marketPrice: Number(payload.price || 0),
+    rating: 0,
     sold: 0,
-    image: payload.image || imageAssets.market,
-    tags: payload.tags || ['农户直供', '产地现发'],
-    specs: payload.specs || ['农户自主发布', '平台待审核', '支持产地直发'],
-    traceCode: 'TR-FARM-' + dayjs().format('YYYYMMDDHHmmss'),
+    image: payload.image || '',
+    tags: payload.tags || ['农户直供', '等待审核'],
+    specs: payload.specs || ['农户自主发布', '平台审核后上架'],
+    traceCode: '',
     createTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
     ...payload
-  }
+  })
   try {
     const result = await request({
       url: '/agri/product/farmer/publish',
       method: 'post',
       data: product
     })
-    const data = enrichProduct(result?.data || product)
+    const data = normalizeProduct(result?.data || product)
     saveLocalFarmerProduct(data)
-    return { code: 200, msg: result?.msg || '农产品发布成功', data }
+    return { code: 200, msg: result?.msg || '农产品发布成功，等待后台审核', data }
   } catch {
     saveLocalFarmerProduct(product)
-    return { code: 200, msg: '农产品已保存', data: product }
+    return { code: 200, msg: '农产品已本地保存，后台服务恢复后请重新提交', data: product }
   }
 }
-
 
 function buildLocalShopUser(payload) {
   const account = payload.account || payload.username || payload.phone || payload.nickname || 'shop-user'
@@ -281,7 +374,7 @@ function buildLocalShopUser(payload) {
     id: 'U' + Date.now(),
     userName: account,
     nickname: payload.nickname || account,
-    phone: payload.phone || (/^1[3-9]\d{9}$/.test(account) ? account : ''),
+    phone: /^1[3-9]\d{9}$/.test(account) ? account : payload.phone || '',
     roleType: 'CONSUMER',
     token: 'local-shop-token-' + Date.now()
   }
@@ -296,7 +389,7 @@ function normalizeShopUser(payload, fallback) {
     userName: user.userName || data.userName || fallback.userName,
     nickname: user.nickName || user.nickname || data.nickName || data.nickname || fallback.nickname,
     phone: user.phonenumber || user.phone || data.phone || fallback.phone,
-    roleType: 'CONSUMER',
+    roleType: data.roleType || user.roleType || fallback.roleType || 'CONSUMER',
     token
   }
 }
@@ -354,6 +447,6 @@ export async function submitOrder(payload) {
     const orders = JSON.parse(localStorage.getItem('zheagri-shop-orders') || '[]')
     orders.unshift(order)
     localStorage.setItem('zheagri-shop-orders', JSON.stringify(orders))
-    return { code: 200, msg: '订单已保存', data: order }
+    return { code: 200, msg: '订单已本地保存', data: order }
   }
 }

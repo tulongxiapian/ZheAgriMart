@@ -2,7 +2,7 @@
 spring:
   data:
     redis:
-      host: ${ZHEAGRI_HOST:127.0.0.1}
+      host: ${ZHEAGRI_HOST:118.178.125.132}
       port: 6379
       password: ${REDIS_PASSWORD:}
       database: 0

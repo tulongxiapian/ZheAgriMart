@@ -1,10 +1,18 @@
 <template>
   <article class="product-card">
     <RouterLink :to="'/products/' + product.id" class="product-image-link">
-      <img :src="product.image" :alt="product.productName" referrerpolicy="no-referrer" loading="lazy" />
+      <img
+        v-if="showImage"
+        :src="product.image"
+        :alt="product.productName"
+        referrerpolicy="no-referrer"
+        loading="lazy"
+        @error="imageFailed = true"
+      />
+      <div v-else class="product-image-empty">暂无图片</div>
       <span class="origin-pill">
         <el-icon><Location /></el-icon>
-        {{ product.origin }}
+        {{ product.origin || '浙江产地' }}
       </span>
     </RouterLink>
     <div class="product-body">
@@ -14,12 +22,12 @@
       </div>
       <p>{{ product.description }}</p>
       <div class="tag-row">
-        <span v-for="tag in product.tags" :key="tag">{{ tag }}</span>
+        <span v-for="tag in product.tags || []" :key="tag">{{ tag }}</span>
       </div>
       <div class="product-meta">
         <strong>￥{{ product.price }}</strong>
         <small>/ {{ product.unit }}</small>
-        <span>已售 {{ product.sold }}</span>
+        <span>已售 {{ product.sold || 0 }}</span>
       </div>
       <div class="product-actions">
         <RouterLink :to="'/products/' + product.id">
@@ -38,9 +46,10 @@
 </template>
 
 <script setup>
+import { computed, ref, watch } from 'vue'
 import { useCartStore } from '@/stores/cart'
 
-defineProps({
+const props = defineProps({
   product: {
     type: Object,
     required: true
@@ -48,4 +57,10 @@ defineProps({
 })
 
 const cart = useCartStore()
+const imageFailed = ref(false)
+const showImage = computed(() => Boolean(props.product.image) && !imageFailed.value)
+
+watch(() => props.product.image, () => {
+  imageFailed.value = false
+})
 </script>

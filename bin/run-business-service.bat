@@ -1,6 +1,7 @@
 @echo off
 setlocal
 
+call "%~dp0set-runtime-env.bat"
 if "%~1"=="" (
   echo.
   echo [ERROR] Missing service name. Example: run-business-service.bat zheagri-product-service

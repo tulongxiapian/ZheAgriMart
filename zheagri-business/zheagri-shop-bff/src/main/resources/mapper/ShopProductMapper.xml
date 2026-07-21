@@ -2,40 +2,136 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zheagri.shopbff.mapper.ShopProductMapper">
 
-    <select id="selectShopProduct" resultType="java.util.Map">
-        SELECT p.product_id AS id,
-               p.seller_id AS sellerId,
-               p.category_id AS categoryId,
-               p.product_name AS productName,
-               p.product_name AS shortName,
-               p.subtitle AS subtitle,
-               p.main_image AS image,
-               CONCAT_WS('', NULLIF(p.origin_city, ''), NULLIF(p.origin_district, '')) AS origin,
-               p.origin_detail AS originDetail,
-               p.unit AS unit,
-               p.min_price AS price,
-               CASE WHEN p.max_price &gt; 0 THEN p.max_price ELSE p.min_price END AS marketPrice,
-               p.sale_count AS sold,
-               p.trace_enabled AS traceEnabled,
-               p.audit_status AS auditCode,
-               p.status AS statusCode,
-               p.remark AS remark,
-               c.category_name AS category,
-               s.sku_id AS skuId,
-               s.sku_name AS skuName
-        FROM zheagri_product.za_product p
+    <sql id="ShopProductColumns">
+        p.product_id AS id,
+        p.seller_id AS sellerId,
+        p.category_id AS categoryId,
+        p.product_name AS productName,
+        p.product_name AS shortName,
+        p.subtitle AS subtitle,
+        COALESCE(NULLIF(p.main_image, ''), NULLIF(pi.image_url, ''), NULLIF(s.image_url, ''), '') AS image,
+        CONCAT_WS('', NULLIF(p.origin_city, ''), NULLIF(p.origin_district, '')) AS origin,
+        p.origin_city AS originCity,
+        p.origin_detail AS originDetail,
+        p.unit AS unit,
+        p.min_price AS price,
+        CASE WHEN p.max_price &gt; 0 THEN p.max_price ELSE p.min_price END AS marketPrice,
+        p.sale_count AS sold,
+        p.trace_enabled AS traceEnabled,
+        p.audit_status AS auditCode,
+        p.status AS statusCode,
+        p.remark AS remark,
+        c.category_name AS category,
+        seller.shop_name AS sellerName,
+        s.sku_id AS skuId,
+        s.sku_name AS skuName,
+        COALESCE(inv.stockQty, 0) AS stock
+    </sql>
+
+    <sql id="ShopProductJoins">
         LEFT JOIN zheagri_product.za_product_category c
                ON c.category_id = p.category_id
               AND c.is_deleted = 0
-        LEFT JOIN zheagri_product.za_product_sku s
-               ON s.sku_id = (
-                    SELECT sku_id
-                    FROM zheagri_product.za_product_sku
-                    WHERE product_id = p.product_id
-                      AND is_deleted = 0
-                    ORDER BY sku_id
-                    LIMIT 1
-               )
+        LEFT JOIN zheagri_supplier.za_seller seller
+               ON seller.seller_id = p.seller_id
+              AND seller.is_deleted = 0
+        LEFT JOIN (
+            SELECT sku.*
+            FROM zheagri_product.za_product_sku sku
+            INNER JOIN (
+                SELECT product_id, MIN(sku_id) AS sku_id
+                FROM zheagri_product.za_product_sku
+                WHERE is_deleted = 0
+                GROUP BY product_id
+            ) first_sku
+                    ON first_sku.sku_id = sku.sku_id
+        ) s
+               ON s.product_id = p.product_id
+        LEFT JOIN (
+            SELECT product_id,
+                   SUBSTRING_INDEX(GROUP_CONCAT(image_url ORDER BY image_type, sort, image_id), ',', 1) AS image_url
+            FROM zheagri_product.za_product_image
+            WHERE is_deleted = 0
+            GROUP BY product_id
+        ) pi
+               ON pi.product_id = p.product_id
+        LEFT JOIN (
+            SELECT product_id,
+                   SUM(GREATEST(stock_qty - locked_qty, 0)) AS stockQty
+            FROM zheagri_stock.za_inventory
+            WHERE is_deleted = 0
+            GROUP BY product_id
+        ) inv
+               ON inv.product_id = p.product_id
+    </sql>
+
+    <select id="selectShopProducts" resultType="java.util.Map">
+        SELECT
+        <include refid="ShopProductColumns" />
+        FROM zheagri_product.za_product p
+        <include refid="ShopProductJoins" />
+        WHERE p.is_deleted = 0
+          AND p.audit_status = '1'
+          AND p.status = '1'
+        <if test="keyword != null and keyword != ''">
+          AND (
+              p.product_name LIKE CONCAT('%', #{keyword}, '%')
+              OR p.subtitle LIKE CONCAT('%', #{keyword}, '%')
+              OR p.origin_city LIKE CONCAT('%', #{keyword}, '%')
+              OR p.origin_district LIKE CONCAT('%', #{keyword}, '%')
+              OR seller.shop_name LIKE CONCAT('%', #{keyword}, '%')
+          )
+        </if>
+        <if test="category != null and category != '' and category != '全部'">
+          AND c.category_name = #{category}
+        </if>
+        ORDER BY p.sale_count DESC, p.update_time DESC, p.product_id DESC
+        <if test="limit != null and limit &gt; 0">
+        LIMIT #{limit}
+        </if>
+    </select>
+
+    <select id="selectHomeSummary" resultType="java.util.Map">
+        SELECT
+            (SELECT COUNT(DISTINCT NULLIF(city, ''))
+             FROM zheagri_supplier.za_seller
+             WHERE is_deleted = 0
+               AND audit_status = '1'
+               AND status = '0') AS cityCount,
+            (SELECT COUNT(1)
+             FROM zheagri_supplier.za_seller
+             WHERE is_deleted = 0
+               AND audit_status = '1'
+               AND status = '0') AS sellerCount,
+            (SELECT COUNT(1)
+             FROM zheagri_product.za_product
+             WHERE is_deleted = 0
+               AND audit_status = '1'
+               AND status = '1') AS onSaleProductCount,
+            (SELECT COALESCE(SUM(sale_count), 0)
+             FROM zheagri_product.za_product
+             WHERE is_deleted = 0
+               AND audit_status = '1'
+               AND status = '1') AS saleCount,
+            (SELECT COUNT(1)
+             FROM zheagri_trace.za_trace_batch
+             WHERE is_deleted = 0
+               AND status = '0') AS traceBatchCount,
+            (SELECT COUNT(1)
+             FROM zheagri_order.za_order
+             WHERE is_deleted = 0
+               AND order_status != '4') AS orderCount,
+            (SELECT COUNT(1)
+             FROM zheagri_order.za_order
+             WHERE is_deleted = 0
+               AND order_status = '3') AS finishedOrderCount
+    </select>
+
+    <select id="selectShopProduct" resultType="java.util.Map">
+        SELECT
+        <include refid="ShopProductColumns" />
+        FROM zheagri_product.za_product p
+        <include refid="ShopProductJoins" />
         WHERE p.product_id = #{productId}
           AND p.is_deleted = 0
         LIMIT 1

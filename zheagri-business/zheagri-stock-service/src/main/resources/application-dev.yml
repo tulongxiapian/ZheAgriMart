@@ -32,18 +32,18 @@ spring:
       datasource:
         master:
           driver-class-name: com.mysql.cj.jdbc.Driver
-          url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:3306/zheagri_stock?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true&connectTimeout=10000&socketTimeout=120000&tcpKeepAlive=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048
+          url: jdbc:mysql://${MYSQL_HOST:118.178.125.132}:3306/zheagri_stock?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true&connectTimeout=10000&socketTimeout=120000&tcpKeepAlive=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048
           username: ${MYSQL_USERNAME:root}
-          password: ${MYSQL_PASSWORD:change-me}
+          password: ${MYSQL_PASSWORD:rootpassword}
   data:
     redis:
-      host: ${ZHEAGRI_HOST:127.0.0.1}
+      host: ${ZHEAGRI_HOST:118.178.125.132}
       port: 6379
       password: ${REDIS_PASSWORD:}
       database: 0
       timeout: 30s
   rabbitmq:
-    host: ${ZHEAGRI_HOST:127.0.0.1}
+    host: ${ZHEAGRI_HOST:118.178.125.132}
     port: 5672
     username: ${RABBITMQ_USERNAME:guest}
     password: ${RABBITMQ_PASSWORD:guest}
@@ -52,7 +52,7 @@ spring:
     sentinel:
       eager: true
       transport:
-        dashboard: ${SENTINEL_HOST:127.0.0.1}:8080
+        dashboard: ${SENTINEL_HOST:118.178.125.132}:8080
         port: 8719
 
 feign:

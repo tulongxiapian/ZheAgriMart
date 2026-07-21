@@ -8,7 +8,7 @@ spring:
     active: dev
   data:
     redis:
-      host: ${ZHEAGRI_HOST:127.0.0.1}
+      host: ${ZHEAGRI_HOST:118.178.125.132}
       port: 6379
       password: ${REDIS_PASSWORD:}
       database: 0
@@ -18,9 +18,9 @@ spring:
       username: ${NACOS_USERNAME:nacos}
       password: ${NACOS_PASSWORD:nacos}
       discovery:
-        server-addr: ${NACOS_HOST:127.0.0.1}:8848
+        server-addr: ${NACOS_HOST:118.178.125.132}:8848
       config:
-        server-addr: ${NACOS_HOST:127.0.0.1}:8848
+        server-addr: ${NACOS_HOST:118.178.125.132}:8848
   config:
     file-extension: yml
     import:
